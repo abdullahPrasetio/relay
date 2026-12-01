@@ -492,7 +492,7 @@ GraphQL memakai HTTP biasa:
 | cURL | `-X`, `-H`, `-d`, `-F`, `-u`, `-b`, `-G`, `--json`, `--data-urlencode`, quote/line continuation |
 | Insomnia v4 | Collection, environment, request, body, auth |
 
-Deteksi format otomatis tersedia di tombol Import.
+Deteksi format otomatis tersedia di tombol Import. File (termasuk beberapa sekaligus, dan environment Postman) juga bisa di-drag langsung ke sidebar Collections.
 
 ### 12.2 Postman export/import fidelity
 

@@ -222,6 +222,18 @@ export const FEATURE_TOURS = [
     priority: 10,
   },
   {
+    id: 'collections.dropImport',
+    surface: 'collections',
+    group: 'Collections',
+    title: 'Drop files to import',
+    body: 'Drag Postman, OpenAPI, HAR, Insomnia, or environment files onto the sidebar to import them.',
+    anchor: '[data-tour="collections.dropImport"]',
+    placement: 'right',
+    introducedIn: '0.34.3',
+    auto: false,
+    priority: 15,
+  },
+  {
     id: 'collections.search',
     surface: 'collections',
     group: 'Collections',

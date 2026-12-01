@@ -110,6 +110,7 @@ export default function Sidebar({
   const [historyStatus, setHistoryStatus] = useState('all');
   const [collectionMenu, setCollectionMenu] = useState(null); // { id, x, y }
   const [docsExportCollection, setDocsExportCollection] = useState(null);
+  const [fileDragging, setFileDragging] = useState(false);
 
   const dnd = {
     onDragStart(collectionId, nodeId) {
@@ -260,27 +261,55 @@ export default function Sidebar({
   // One button for every supported format: Postman, OpenAPI/Swagger, HAR,
   // cURL and Insomnia. Detection happens on the file text, so the picker does
   // not need a format selector.
+  // Accumulates across files so a multi-file drop does not overwrite itself
+  // with stale `collections`/`environments`.
+  function importTexts(texts) {
+    const newCollections = [];
+    const newEnvs = [];
+    const errors = [];
+    for (const text of texts) {
+      try {
+        const json = (() => { try { return JSON.parse(text); } catch { return null; } })();
+        // A Postman environment has no collection shape, so importAny cannot see it.
+        if (json && json._postman_variable_scope === 'environment' && Array.isArray(json.values)) {
+          newEnvs.push(fromPostmanEnvironment(json));
+          continue;
+        }
+        const result = importAny(text);
+        newCollections.push(...result.collections);
+        newEnvs.push(...result.environments);
+      } catch (err) {
+        errors.push(err.message);
+      }
+    }
+    if (newCollections.length) onChangeCollections([...collections, ...newCollections]);
+    if (newEnvs.length) onChangeEnvironments([...environments, ...newEnvs]);
+    if (errors.length) dialogs.alert('Failed to import: ' + errors.join('; '), { title: 'Import Error' });
+  }
   function onFileChosen(e) {
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const result = importAny(String(reader.result || ''));
-        if (result.collections.length) {
-          onChangeCollections([...collections, ...result.collections]);
-        }
-        if (result.environments.length) {
-          onChangeEnvironments([...environments, ...result.environments]);
-        }
-      } catch (err) {
-        dialogs.alert('Failed to import: ' + err.message, { title: 'Import Error' });
-      }
-    };
+    reader.onload = () => importTexts([String(reader.result || '')]);
     reader.readAsText(file);
     e.target.value = '';
   }
-
+  // Capture phase: tree rows stop propagation of their own drops, so file
+  // drops must be claimed before they reach a row.
+  const hasFiles = (e) => Array.from(e.dataTransfer?.types || []).includes('Files');
+  function onFileDragOver(e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setFileDragging(true);
+  }
+  function onFileDrop(e) {
+    if (!hasFiles(e)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setFileDragging(false);
+    Promise.all(Array.from(e.dataTransfer.files).map((f) => f.text())).then(importTexts);
+  }
   // Actions passed down to tree nodes.
   const actions = {
     async rename(collectionId, nodeId, currentName) {
@@ -410,7 +439,15 @@ export default function Sidebar({
       )}
 
       {view === 'collections' && (
-        <div className="sidebar-content">
+        <div
+          className={`sidebar-content ${fileDragging ? 'file-drop-active' : ''}`}
+          data-tour="collections.dropImport"
+          onDragOverCapture={onFileDragOver}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setFileDragging(false);
+          }}
+          onDropCapture={onFileDrop}
+        >
           <div className="sidebar-actions">
             <button className="mini-btn" data-tour="collections.new" onClick={addCollection}>
               + New

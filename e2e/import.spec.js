@@ -75,3 +75,15 @@ test('still imports a Postman collection', async () => {
     timeout: 5000,
   });
 });
+test('imports a file dropped onto the sidebar', async () => {
+  const page = await launch();
+  const dataTransfer = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(['curl https://example.com/drop'], 'drop.sh', { type: 'text/plain' }));
+    return dt;
+  });
+  await page.locator('[data-tour="collections.dropImport"]').dispatchEvent('drop', { dataTransfer });
+  await expect(page.locator('.collection-name', { hasText: 'cURL Import' })).toBeVisible({
+    timeout: 5000,
+  });
+});

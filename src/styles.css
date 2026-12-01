@@ -388,6 +388,10 @@ body {
 .sidebar-actions {
   margin-bottom: 8px;
 }
+.sidebar-content.file-drop-active {
+  outline: 2px dashed var(--accent, #6366f1);
+  outline-offset: -4px;
+}
 .sidebar-empty,
 .request-empty {
   color: var(--text-dim);
