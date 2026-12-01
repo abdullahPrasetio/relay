@@ -367,7 +367,12 @@ function authToPostman(auth) {
 function headersToPostman(headers) {
   return (headers || [])
     .filter((h) => h && h.key)
-    .map((h) => ({ key: h.key, value: h.value ?? '', disabled: h.enabled === false }));
+    .map((h) => ({
+      key: h.key,
+      value: h.value ?? '',
+      disabled: h.enabled === false,
+      ...(h.description ? { description: h.description } : {}),
+    }));
 }
 
 // ---- examples (request/response snapshots) ----
@@ -618,7 +623,12 @@ function parsePostmanUrl(url) {
 function headersFromPostman(headers) {
   return (headers || [])
     .filter((h) => h && h.key)
-    .map((h) => ({ key: h.key, value: h.value ?? '', enabled: h.disabled !== true }));
+    .map((h) => ({
+      key: h.key,
+      value: h.value ?? '',
+      enabled: h.disabled !== true,
+      ...(h.description ? { description: h.description } : {}),
+    }));
 }
 
 function parsePostmanBody(body) {

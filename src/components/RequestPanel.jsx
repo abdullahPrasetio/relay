@@ -377,21 +377,13 @@ function HeadersEditor({ request, onChange }) {
   const auto = computeAutoHeaders(request);
   const dialogs = useDialogs();
   const [presets, setPresets] = useState(() => readHeaderPresets());
-  const [selectedPreset, setSelectedPreset] = useState('');
-
-  useEffect(() => {
-    if (!presets.some((preset) => preset.id === selectedPreset)) {
-      setSelectedPreset(presets[0]?.id || '');
-    }
-  }, [presets, selectedPreset]);
 
   function persistPresets(next) {
     setPresets(next);
     writeHeaderPresets(next);
   }
 
-  function applyPreset() {
-    const preset = presets.find((entry) => entry.id === selectedPreset);
+  function applyPreset(preset) {
     if (preset) onChange(mergeHeaderPreset(request.headers || [], preset.headers));
   }
 
@@ -408,14 +400,10 @@ function HeadersEditor({ request, onChange }) {
       });
       return;
     }
-    const next = upsertHeaderPreset(presets, preset);
-    persistPresets(next);
-    const saved = next.find((entry) => entry.name.toLowerCase() === name.trim().toLowerCase());
-    setSelectedPreset(saved?.id || '');
+    persistPresets(upsertHeaderPreset(presets, preset));
   }
 
-  async function deletePreset() {
-    const preset = presets.find((entry) => entry.id === selectedPreset);
+  async function deletePreset(preset) {
     if (!preset) return;
     const ok = await dialogs.confirm(`Delete preset "${preset.name}"?`, {
       title: 'Delete header preset',
@@ -428,50 +416,22 @@ function HeadersEditor({ request, onChange }) {
 
   return (
     <div>
-      <div className="header-presets">
-        <select
-          value={selectedPreset}
-          onChange={(event) => setSelectedPreset(event.target.value)}
-          disabled={presets.length === 0}
-          title="Saved header presets"
-        >
-          {presets.length === 0 ? (
-            <option value="">No presets</option>
-          ) : (
-            presets.map((preset) => (
-              <option key={preset.id} value={preset.id}>
-                {preset.name}
-              </option>
-            ))
-          )}
-        </select>
-        <button
-          type="button"
-          className="mini-btn"
-          onClick={applyPreset}
-          disabled={!selectedPreset}
-        >
-          Apply
-        </button>
-        <button type="button" className="mini-btn" onClick={savePreset}>
-          Save current
-        </button>
-        <button
-          type="button"
-          className="mini-btn"
-          onClick={deletePreset}
-          disabled={!selectedPreset}
-        >
-          Delete
-        </button>
-      </div>
       <KeyValueEditor
         rows={request.headers || []}
         onChange={onChange}
-        keyPlaceholder="Header"
+        keyPlaceholder="Key"
+        showDescription
         bulkEdit
         bulkFormat="header"
         bulkTitle="Bulk edit headers"
+        headerActions={
+          <HeaderPresetsMenu
+            presets={presets}
+            onApply={applyPreset}
+            onSave={savePreset}
+            onDelete={deletePreset}
+          />
+        }
       />
       <div className="auto-headers">
         <button className="auto-headers-toggle" onClick={() => setShowAuto((v) => !v)}>
@@ -491,6 +451,62 @@ function HeadersEditor({ request, onChange }) {
         )}
       </div>
     </div>
+  );
+}
+
+function closePresetMenu(event) {
+  event.currentTarget.closest('details')?.removeAttribute('open');
+}
+
+function HeaderPresetsMenu({ presets, onApply, onSave, onDelete }) {
+  return (
+    <details className="header-presets-menu">
+      <summary className="mini-btn">
+        Presets <Icon name="chevronDown" size={12} />
+      </summary>
+      <div className="header-presets-popover">
+        {presets.length === 0 ? (
+          <div className="header-presets-empty">No saved presets</div>
+        ) : (
+          presets.map((preset) => (
+            <div className="header-preset-row" key={preset.id}>
+              <button
+                type="button"
+                className="header-preset-apply"
+                onClick={(event) => {
+                  closePresetMenu(event);
+                  onApply(preset);
+                }}
+              >
+                {preset.name}
+              </button>
+              <button
+                type="button"
+                className="icon-btn"
+                title={`Delete preset ${preset.name}`}
+                onClick={(event) => {
+                  closePresetMenu(event);
+                  onDelete(preset);
+                }}
+              >
+                <Icon name="close" size={12} />
+              </button>
+            </div>
+          ))
+        )}
+        <div className="header-presets-separator" />
+        <button
+          type="button"
+          className="header-preset-save"
+          onClick={(event) => {
+            closePresetMenu(event);
+            onSave();
+          }}
+        >
+          Save current
+        </button>
+      </div>
+    </details>
   );
 }
 
@@ -604,16 +620,6 @@ function BodyEditor({ body, onChange, schemaState, onFetchSchema }) {
                 {b.schema?.trim() ? <span className="schema-dot" /> : null}
               </button>
             )}
-            {schemaOpen && rawFormat === 'json' && (
-              <button
-                type="button"
-                className="mini-btn"
-                data-testid="body-schema-generate"
-                onClick={generateFromBody}
-              >
-                Generate from Body
-              </button>
-            )}
             {rawFormat === 'json' && (
               <button
                 type="button"
@@ -650,6 +656,17 @@ function BodyEditor({ body, onChange, schemaState, onFetchSchema }) {
                   value={b.schema || ''}
                   onChange={(value) => onChange({ ...b, schema: value })}
                 />
+              </div>
+              <div className="body-schema-tools">
+                <button
+                  type="button"
+                  className="mini-btn"
+                  data-testid="body-schema-generate"
+                  title="Generate schema from body"
+                  onClick={generateFromBody}
+                >
+                  Generate
+                </button>
               </div>
             </div>
           )}

@@ -202,12 +202,13 @@ request; aturan parent muncul kembali.
 
 ### 5.2 Header
 
-- Header tabel dengan enable/disable.
-- **Bulk Edit** untuk menempel/mengganti banyak header sekaligus; format
-  `Key: Value` dan awalan `# ` untuk baris disabled.
+- Header tabel dengan enable/disable, Key, Value, dan Description opsional.
+- **Bulk Edit** dan **Presets** berada di header tabel, bukan baris terpisah.
+- Bulk Edit memakai format `Key: Value`; awalan `# ` menyimpan baris disabled.
 - **Header presets** lokal: simpan header aktif sebagai preset, apply dengan
   merge case-insensitive, dan hapus preset. Preset disimpan di localStorage
   aplikasi, bukan di workspace/backup.
+- Description header ikut Postman import/export.
 - Auto-header `Content-Type`, `Accept`, auth, dan cookie dapat dihitung engine.
 - Header sensitif diredaksi di export dan MCP.
 - Header response ditampilkan terpisah.

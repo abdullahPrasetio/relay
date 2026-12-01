@@ -56,6 +56,7 @@ test('saves header presets and generates a schema from raw JSON', async () => {
 
     const tabs = page.locator('.request-panel .tabs');
     await tabs.getByRole('button', { name: /^Headers/ }).click();
+    await page.getByText('Presets', { exact: true }).click();
     await page.getByRole('button', { name: 'Save current' }).click();
     const dialog = page.locator('.modal');
     await dialog.locator('input').fill('Common');

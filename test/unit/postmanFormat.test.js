@@ -634,6 +634,35 @@ describe('globals and workspace backup', () => {
     });
   });
 
+  it('preserves header descriptions', () => {
+    const collection = fromPostmanCollection({
+      info: {
+        name: 'Headers',
+        schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
+      },
+      item: [
+        {
+          name: 'Request',
+          request: {
+            method: 'GET',
+            url: 'https://api.test/x',
+            header: [{ key: 'X-Key', value: 'abc', description: 'Tenant key' }],
+          },
+        },
+      ],
+    });
+    expect(collection.items[0].headers[0]).toMatchObject({
+      key: 'X-Key',
+      value: 'abc',
+      description: 'Tenant key',
+    });
+    const exported = toPostmanCollection(collection);
+    expect(exported.item[0].request.header[0]).toMatchObject({
+      key: 'X-Key',
+      description: 'Tenant key',
+    });
+  });
+
   it('round-trips raw body format and JSON schema', () => {
     const collection = fromPostmanCollection({
       info: {

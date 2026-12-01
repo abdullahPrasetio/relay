@@ -672,7 +672,7 @@ body {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px;
   margin-bottom: 8px;
   padding: 10px 0 6px;
   background: var(--bg);
@@ -6891,17 +6891,88 @@ select:not([multiple])::-ms-expand {
   resize: vertical;
 }
 
-.header-presets {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
+.kv thead th.kv-actions {
+  width: auto;
+  text-align: right;
+  padding-right: 8px;
 }
 
-.header-presets select {
-  min-width: 180px;
-  max-width: 280px;
+.kv-header-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.header-presets-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.header-presets-menu summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.header-presets-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.header-presets-popover {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.header-preset-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.header-preset-apply,
+.header-preset-save {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.header-preset-apply:hover,
+.header-preset-save:hover {
+  background: var(--bg-3);
+}
+
+.header-presets-empty {
+  padding: 5px 7px;
+  color: var(--text-dim);
+  font-size: 11px;
+}
+
+.header-presets-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--border);
 }
 
 .raw-body-toolbar {
@@ -6941,8 +7012,16 @@ select:not([multiple])::-ms-expand {
 }
 
 .body-schema-pane {
+  position: relative;
   display: flex;
   flex-direction: column;
+}
+
+.body-schema-tools {
+  position: absolute;
+  z-index: 6;
+  top: 8px;
+  right: 8px;
 }
 
 .body-schema-editor {

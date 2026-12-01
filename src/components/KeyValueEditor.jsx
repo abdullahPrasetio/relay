@@ -21,6 +21,8 @@ export default function KeyValueEditor({
   bulkFormat = 'header',
   bulkTitle = null,
   bulkTestId = 'kv-bulk-edit',
+  headerActions = null,
+  showDescription = false,
 }) {
   const display = [...rows, newKeyValue()];
   const [revealed, setRevealed] = useState(() => new Set());
@@ -97,28 +99,36 @@ export default function KeyValueEditor({
     setBulkOpen(false);
   }
 
+  const bulkButton = bulkEdit ? (
+    <button
+      type="button"
+      className="mini-btn"
+      data-testid={bulkTestId}
+      onClick={openBulk}
+    >
+      Bulk Edit
+    </button>
+  ) : null;
+
   return (
     <>
-      {bulkEdit && (
-        <div className="kv-bulk-bar">
-          <button
-            type="button"
-            className="mini-btn"
-            data-testid={bulkTestId}
-            onClick={openBulk}
-          >
-            Bulk Edit
-          </button>
-        </div>
-      )}
+      {bulkButton && !headerActions && <div className="kv-bulk-bar">{bulkButton}</div>}
     <table className="kv">
       <thead>
         <tr>
           <th className="kv-check"></th>
           <th>{keyPlaceholder || 'Key'}</th>
           <th>{valuePlaceholder || 'Value'}</th>
+          {showDescription && <th>Description</th>}
           {showType && <th className="kv-type">Type</th>}
-          <th className="kv-actions"></th>
+          <th className="kv-actions">
+            {headerActions && (
+              <div className="kv-header-tools">
+                {bulkButton}
+                {headerActions}
+              </div>
+            )}
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -143,6 +153,15 @@ export default function KeyValueEditor({
                 />
               </td>
               <td>{valueCell(row, i)}</td>
+              {showDescription && (
+                <td>
+                  <VarInput
+                    value={row.description || ''}
+                    placeholder="Description (optional)"
+                    onChange={(v) => update(i, { description: v })}
+                  />
+                </td>
+              )}
               {showType && (
                 <td className="kv-type">
                   <select
