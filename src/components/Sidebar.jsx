@@ -19,7 +19,7 @@ import { collectionToHtml, suggestDocsName } from '../lib/apiDocs.js';
 import ExportDocsModal from './ExportDocsModal.jsx';
 import { importAny } from '../lib/import/index.js';
 import { toPostmanEnvironment, fromPostmanEnvironment } from '../lib/environmentFormat.js';
-import { withDuplicate } from '../lib/environmentCopy.js';
+import { renameEnvironment, withDuplicate } from '../lib/environmentCopy.js';
 import TreeNode from './TreeNode.jsx';
 import ContextMenu from './ContextMenu.jsx';
 import Icon from './Icon.jsx';
@@ -874,6 +874,11 @@ function EnvironmentsPanel({ environments, activeEnvId, onSelectEnv, onChangeEnv
     e.target.value = '';
   }
 
+  async function renameEnv(env) {
+    const name = await dialogs.prompt('Environment name', env.name, { title: 'Rename Environment', okLabel: 'Rename' });
+    if (name == null) return;
+    onChangeEnvironments(renameEnvironment(environments, env.id, name));
+  }
   async function removeEnv(id, name) {
     const ok = await dialogs.confirm(`Delete environment "${name}"?`, {
       title: 'Delete Environment',
@@ -912,7 +917,7 @@ function EnvironmentsPanel({ environments, activeEnvId, onSelectEnv, onChangeEnv
           onClick={() => onSelectEnv(e.id)}
         >
           <span className="tree-icon"><Icon name="globe" size={15} /></span>
-          <span className="tree-label">{e.name}</span>
+          <span className="tree-label" onDoubleClick={() => renameEnv(e)} title="Double-click to rename">{e.name}</span>
           {e.id === activeEnvId && <span className="env-active-dot" title="Active" />}
           <span className="kebab-wrap" onClick={(ev) => ev.stopPropagation()}>
             <button
@@ -924,6 +929,15 @@ function EnvironmentsPanel({ environments, activeEnvId, onSelectEnv, onChangeEnv
               }}
             >
               <Icon name="gear" size={14} />
+            </button>
+            <button
+              className="icon-btn"
+              title="Rename environment"
+              aria-label="Rename environment"
+              data-tour={i === 0 ? 'environments.rename' : undefined}
+              onClick={() => renameEnv(e)}
+            >
+              <Icon name="edit" size={14} />
             </button>
             <button
               className="icon-btn"

@@ -321,6 +321,8 @@ Token dynamic yang tidak dikenal dibiarkan dan dilaporkan sebagai unresolved.
 - **Duplicate**: ikon copy di daftar Environments atau di popover environment.
   Hasilnya `<nama> Copy` dengan semua variable (termasuk tipe secret), disisipkan
   tepat setelah aslinya.
+- **Rename**: ikon pensil di daftar Environments atau di popover environment,
+  atau double-click nama environment. Nama kosong diabaikan.
 - **Copy missing variables from…**: di editor environment, pilih environment lain
   untuk menambahkan key yang belum ada beserta nilainya. Key yang sudah ada tidak
   ditimpa.

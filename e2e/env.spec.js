@@ -56,6 +56,12 @@ test('duplicates an environment and copies missing keys from another', async () 
     await page.getByTestId('env-copy-from').selectOption({ label: 'Dev Copy' });
     await expect(popover.getByRole('status')).toHaveText('Added 1 variable from Dev Copy.');
     await expect(popover.locator('input[placeholder="Variable"]').nth(1)).toHaveValue('token');
+    // Rename from the popover; the switcher shows the new name.
+    await popover.getByRole('button', { name: 'Rename environment' }).click();
+    await page.locator('.modal input').fill('Local');
+    await page.locator('.modal input').press('Enter');
+    await expect(page.getByTestId('env-trigger')).toContainText('Local');
+    await expect(popover.locator('strong')).toHaveText('Local');
   } finally {
     await closeApp(session);
   }

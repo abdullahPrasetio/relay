@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copyMissingVariables, duplicateEnvironment, withDuplicate } from '../../src/lib/environmentCopy.js';
+import { copyMissingVariables, duplicateEnvironment, renameEnvironment, withDuplicate } from '../../src/lib/environmentCopy.js';
 
 const dev = {
   id: 'env_dev',
@@ -21,6 +21,12 @@ describe('environmentCopy', () => {
     ]);
     copy.variables[0].value = 'changed';
     expect(dev.variables[0].value).toBe('http://localhost:3000');
+  });
+
+  it('renames by id, trims, and ignores blank names', () => {
+    const list = [dev, { id: 'env_prod', name: 'Prod', variables: [] }];
+    expect(renameEnvironment(list, 'env_dev', '  Local  ').map((e) => e.name)).toEqual(['Local', 'Prod']);
+    expect(renameEnvironment(list, 'env_dev', '   ')).toBe(list);
   });
 
   it('inserts the duplicate after the original', () => {

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { newEnvironment } from '../lib/factory.js';
 import KeyValueEditor from './KeyValueEditor.jsx';
 import CopyVariablesFrom from './CopyVariablesFrom.jsx';
-import { withDuplicate } from '../lib/environmentCopy.js';
+import { renameEnvironment, withDuplicate } from '../lib/environmentCopy.js';
 import Icon from './Icon.jsx';
 import { useDialogs } from './Dialogs.jsx';
 
@@ -53,6 +53,12 @@ export default function EnvBar({ environments, activeEnvId, onSelect, onChange, 
     );
   }
 
+  async function renameEnv() {
+    if (!active) return;
+    const name = await dialogs.prompt('Environment name', active.name, { title: 'Rename Environment', okLabel: 'Rename' });
+    if (name == null) return;
+    onChange(renameEnvironment(environments, active.id, name));
+  }
   function duplicateEnv() {
     const { environments: next, copy } = withDuplicate(environments, activeEnvId);
     if (!copy) return;
@@ -188,6 +194,9 @@ export default function EnvBar({ environments, activeEnvId, onSelect, onChange, 
           <div className="env-popover-head">
             <strong>{active.name}</strong>
             <div>
+              <button className="icon-btn" title="Rename environment" aria-label="Rename environment" onClick={renameEnv}>
+                <Icon name="edit" size={14} />
+              </button>
               <button className="icon-btn" title="Duplicate environment" aria-label="Duplicate environment" onClick={duplicateEnv}>
                 <Icon name="copy" size={14} />
               </button>

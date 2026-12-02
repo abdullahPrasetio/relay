@@ -306,6 +306,18 @@ export const FEATURE_TOURS = [
     priority: 20,
   },
   {
+    id: 'environments.rename',
+    surface: 'environments',
+    group: 'Variables',
+    title: 'Rename an environment',
+    body: 'Click the pencil or double-click the name to rename an environment.',
+    anchor: '[data-tour="environments.rename"]',
+    placement: 'right',
+    introducedIn: '0.36.1',
+    auto: false,
+    priority: 25,
+  },
+  {
     id: 'environments.copyFrom',
     surface: 'environments',
     group: 'Variables',

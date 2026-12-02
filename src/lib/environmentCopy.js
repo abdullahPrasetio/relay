@@ -22,6 +22,13 @@ export function duplicateEnvironment(env, environments = []) {
   return copy;
 }
 
+/** Rename one environment; a blank name leaves the list unchanged. */
+export function renameEnvironment(environments, envId, name) {
+  const next = String(name ?? '').trim();
+  if (!next) return environments;
+  return environments.map((e) => (e.id === envId ? { ...e, name: next } : e));
+}
+
 /** Insert a duplicate right after the original; returns the new list and the copy. */
 export function withDuplicate(environments, envId) {
   const index = environments.findIndex((e) => e.id === envId);
