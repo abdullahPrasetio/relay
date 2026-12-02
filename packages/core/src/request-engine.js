@@ -76,13 +76,21 @@ export async function sendRequest(request, options = {}) {
   } catch (err) {
     return {
       ok: false,
-      error: err && err.message ? err.message : String(err),
+      error: errorText(err),
       code: errorCode(err),
       timeMs: Date.now() - started,
     };
   }
 }
 
+// Node's happy-eyeballs connect (e.g. `localhost` -> ::1 and 127.0.0.1) fails
+// with an AggregateError whose own message is empty; surface the inner ones.
+export function errorText(err) {
+  if (err && !err.message && Array.isArray(err.errors) && err.errors.length) {
+    return [...new Set(err.errors.map(errorText))].join('; ');
+  }
+  return err && err.message ? err.message : String(err);
+}
 // Abort/timeout cancellations carry no OS error code, so tag them here. The UI
 // uses these tags to suppress test failures and show a clear message.
 function errorCode(err) {

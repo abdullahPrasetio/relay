@@ -4,6 +4,7 @@ import https from 'node:https';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+  errorText,
   isTextualContentType,
   parseCharset,
   sendRequest,
@@ -254,5 +255,27 @@ describe('cookie jar policy', () => {
 
     expect(seenCookie).toBe('');
     expect(res.cookieJar.map((c) => c.name)).toEqual(['sid']);
+  });
+});
+
+describe('connection errors', () => {
+  it('reports the inner errors of an AggregateError instead of its empty message', () => {
+    const agg = new AggregateError([
+      Object.assign(new Error('connect ECONNREFUSED ::1:3000'), { code: 'ECONNREFUSED' }),
+      Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:3000'), { code: 'ECONNREFUSED' }),
+    ]);
+    expect(errorText(agg)).toBe('connect ECONNREFUSED ::1:3000; connect ECONNREFUSED 127.0.0.1:3000');
+    expect(errorText(new Error('plain'))).toBe('plain');
+  });
+
+  it('names the refused address when localhost has no listener', async () => {
+    const probe = http.createServer();
+    await new Promise((resolve) => probe.listen(0, resolve));
+    const { port } = probe.address();
+    await new Promise((resolve) => probe.close(resolve));
+    const result = await sendRequest({ method: 'GET', url: `http://localhost:${port}/`, headers: [], params: [] });
+    expect(result.ok).toBe(false);
+    expect(result.code).toBe('ECONNREFUSED');
+    expect(result.error).toMatch(new RegExp(`ECONNREFUSED .*:${port}`));
   });
 });
