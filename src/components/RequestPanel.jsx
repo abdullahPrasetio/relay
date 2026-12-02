@@ -154,6 +154,7 @@ export default function RequestPanel({
         </select>
         <VarInput
           className="url-input"
+          multiline
           placeholder="Enter URL, e.g. https://api.github.com/users/postmanlabs"
           value={request.url}
           onChange={onUrlChange}

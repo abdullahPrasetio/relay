@@ -492,7 +492,13 @@ body {
 }
 .url-bar {
   display: flex;
+  align-items: flex-start;
   gap: 8px;
+}
+/* The URL field grows downward for long URLs; the controls keep one-line height. */
+.url-bar > :not(.varinput-wrap) {
+  height: 36px;
+  flex-shrink: 0;
 }
 .method {
   background: var(--bg-3);
@@ -510,14 +516,29 @@ body {
   min-width: 0;
 }
 .url-input {
+  display: block;
   width: 100%;
+  min-height: 36px;
+  max-height: 30vh;
+  field-sizing: content;
+  resize: none;
+  overflow-y: auto;
+  line-height: 16px;
+  word-break: break-all;
   background: var(--bg-3);
   border: 1px solid var(--border);
   color: var(--text);
   padding: 9px 12px;
   border-radius: var(--radius);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-ui);
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+/* Collapsed to one line when not editing (Postman); expands only while focused. */
+.url-input:not(:focus) {
+  field-sizing: fixed;
+  height: 36px;
+  overflow: hidden;
+  white-space: pre;
 }
 .url-input:focus,
 .method:focus {
@@ -1796,7 +1817,8 @@ body {
   display: block;
   width: 100%;
 }
-.varinput-wrap > input {
+.varinput-wrap > input,
+.varinput-wrap > textarea {
   width: 100%;
 }
 
@@ -1838,10 +1860,12 @@ body {
   color: var(--text);
 }
 /* Inputs containing a resolved variable get an orange-ish tint; unresolved get red. */
-input.has-var {
+input.has-var,
+textarea.has-var {
   color: var(--accent);
 }
-input.has-unresolved-var {
+input.has-unresolved-var,
+textarea.has-unresolved-var {
   color: var(--red);
 }
 .var-tooltip {

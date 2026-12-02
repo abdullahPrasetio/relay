@@ -23,7 +23,9 @@ function scopeLabel(scope) {
 //  - shows a hover card for {{variables}} with their value/scope and an Edit
 //    action, so variables can be updated from URL, params, headers and auth.
 // Behaves like a normal <input> otherwise.
-export default function VarInput({ value, onChange, className, placeholder, type = 'text', readOnly }) {
+// `multiline`: a textarea that wraps and grows with long values (URL bar) but
+// still behaves like a single-line field (no newlines, Enter does not break).
+export default function VarInput({ value, onChange, className, placeholder, type = 'text', readOnly, multiline = false }) {
   const { lookup, onSetVariable, onEditVariable, onShowVariables } = useVarContext();
   const [tipOpen, setTipOpen] = useState(false);
   const [selectionText, setSelectionText] = useState('');
@@ -32,7 +34,7 @@ export default function VarInput({ value, onChange, className, placeholder, type
   const tokens = extractTokens(value);
   const hasVars = tokens.length > 0;
   const anyUnresolved = tokens.some((t) => !lookup(t));
-
+  const Field = multiline ? 'textarea' : 'input';
   function readSelection(e) {
     const el = e.target;
     if (typeof el.selectionStart !== 'number' || el.selectionEnd <= el.selectionStart) {
@@ -60,18 +62,30 @@ export default function VarInput({ value, onChange, className, placeholder, type
       onMouseEnter={() => hasVars && setTipOpen(true)}
       onMouseLeave={() => setTipOpen(false)}
     >
-      <input
-        type={type === 'password' && revealed ? 'text' : type}
+      <Field
+        {...(multiline
+          ? {
+              rows: 1,
+              onKeyDown: (e) => {
+                if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) e.preventDefault();
+              },
+            }
+          : { type: type === 'password' && revealed ? 'text' : type })}
         className={`${className || ''} ${type === 'password' ? 'has-reveal' : ''} ${hasVars ? (anyUnresolved ? 'has-unresolved-var' : 'has-var') : ''}`}
         value={value ?? ''}
         placeholder={placeholder}
         readOnly={readOnly}
-        onChange={(e) => onChange && onChange(e.target.value)}
+        // A native <input> drops pasted line breaks; keep that for the textarea too.
+        onChange={(e) => onChange && onChange(multiline ? e.target.value.replace(/\r?\n/g, '') : e.target.value)}
         onContextMenu={onContextMenu}
         onSelect={readSelection}
         onKeyUp={readSelection}
         onMouseUp={readSelection}
-        onBlur={() => setSelectionText('')}
+        onBlur={(e) => {
+          setSelectionText('');
+          // Show the start of a long URL again once it collapses to one line.
+          if (multiline) e.target.scrollLeft = e.target.scrollTop = 0;
+        }}
         title={hasVars ? tokens.map((name) => `${name} = ${lookup(name)?.value ?? '(unresolved)'}`).join('\n') : undefined}
       />
       {type === 'password' && (
