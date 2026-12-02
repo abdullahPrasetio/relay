@@ -289,7 +289,7 @@ export default function MockScenariosPanel({ request, patch }) {
               <textarea
                 data-testid="mock-scenario-body"
                 className="body-text"
-                style={{ minHeight: 120, fontFamily: 'ui-monospace, monospace' }}
+                style={{ minHeight: 120, fontFamily: 'var(--font-mono)' }}
                 value={selected.body}
                 onChange={(e) => updateScenario(selectedIndex, { body: e.target.value })}
                 spellCheck={false}

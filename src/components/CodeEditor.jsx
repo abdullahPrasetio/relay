@@ -7,6 +7,8 @@ import { graphqlCompletions } from '../lib/graphql.js';
 // Use the locally bundled monaco (not the CDN) so it works under the strict
 // Content Security Policy (script-src 'self') in the Electron renderer.
 loader.config({ monaco });
+// Monaco caches glyph widths; re-measure once the bundled mono font arrives or the cursor drifts.
+document.fonts?.load("13px 'IBM Plex Mono'").then(() => monaco.editor.remeasureFonts(), () => {});
 
 // Hover providers are global in Monaco, so register once and read the latest
 // variable lookup from a shared ref (updated by whichever editor is mounted).
@@ -288,7 +290,7 @@ export default function CodeEditor({
           readOnly,
           minimap: { enabled: false },
           fontSize: 12.5,
-          fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+          fontFamily: "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
           lineNumbers: 'on',
           scrollBeyondLastLine: false,
           automaticLayout: true,

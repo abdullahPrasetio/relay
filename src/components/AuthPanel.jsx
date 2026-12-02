@@ -38,7 +38,7 @@ const textareaStyle = {
   color: 'var(--text)',
   padding: '7px 8px',
   borderRadius: 4,
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
+  fontFamily: 'var(--font-mono)',
   resize: 'vertical',
 };
 

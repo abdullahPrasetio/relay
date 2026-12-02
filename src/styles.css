@@ -45,8 +45,8 @@
   --radius-lg: 12px;
   --shadow: 0 16px 48px rgb(0 0 0 / 0.55);
   --shadow-sm: 0 2px 10px rgb(0 0 0 / 0.28);
-  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-ui: 'Inter Variable', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 /* Light palette: same token names, contrast tuned for white surfaces. */
@@ -120,6 +120,13 @@ body,
   margin: 0;
 }
 
+/* Form controls default to the OS font in Chromium; make them follow the app font. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
 body {
   font-family: var(--font-ui);
   font-size: 13px;
@@ -619,7 +626,7 @@ body {
   color: var(--text);
   padding: 5px;
   border-radius: 3px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-ui);
 }
 .kv input:focus {
   outline: none;
@@ -633,12 +640,12 @@ body {
 }
 .kv.readonly .h-key {
   color: var(--accent);
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-ui);
   padding: 4px 8px;
   white-space: nowrap;
 }
 .kv.readonly .h-val {
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-ui);
   word-break: break-all;
   padding: 4px 8px;
 }
@@ -727,7 +734,7 @@ body {
   color: var(--text);
   border-radius: 4px;
   padding: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   resize: vertical;
 }
 .body-text:focus {
@@ -775,7 +782,7 @@ body {
   border-radius: 4px;
   padding: 12px;
   margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   white-space: pre-wrap;
   word-break: break-word;
@@ -1034,7 +1041,7 @@ body {
   color: var(--text);
   padding: 7px 8px;
   border-radius: 4px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-ui);
 }
 .auth-row input:focus,
 .auth-row select:focus {
@@ -1197,7 +1204,7 @@ body {
 .test-error {
   color: var(--red);
   font-size: 12px;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 .tests-summary.all-pass {
   color: var(--green);
@@ -1536,7 +1543,7 @@ body {
   border-radius: 4px;
   padding: 12px;
   margin: 0 0 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   color: var(--code-text);
   white-space: pre-wrap;
@@ -1600,7 +1607,7 @@ body {
 .runner-step-error {
   color: var(--red);
   font-size: 12px;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
   margin-top: 6px;
 }
 .runner-step-tests {
@@ -1737,7 +1744,7 @@ body {
   margin-left: auto;
   color: var(--text-dim);
   font-size: 11px;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-mono);
 }
 .response-preview {
   flex: 1;
@@ -1847,7 +1854,7 @@ input.has-unresolved-var {
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 6px 8px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   white-space: pre;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
@@ -2156,7 +2163,7 @@ input.has-unresolved-var {
   gap: 8px;
 }
 .sent-url {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   word-break: break-all;
   color: var(--text);
@@ -2172,7 +2179,7 @@ input.has-unresolved-var {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 .console-line {
@@ -2593,7 +2600,7 @@ input.has-unresolved-var {
   border-radius: 4px;
   background: var(--danger-bg);
   color: var(--danger-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -2662,7 +2669,7 @@ input.has-unresolved-var {
 }
 .ws-preview {
   margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.45;
   white-space: pre-wrap;
@@ -2693,7 +2700,7 @@ input.has-unresolved-var {
   border-radius: 4px;
   background: var(--bg-3);
   color: var(--text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 .ws-input:focus {
@@ -2730,7 +2737,7 @@ input.has-unresolved-var {
 }
 .mqtt-client-id,
 .socketio-socket-id {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   max-width: 40%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2751,7 +2758,7 @@ input.has-unresolved-var {
   border-radius: 4px;
   background: var(--bg-3);
   color: var(--text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 .mqtt-input:focus {
@@ -2792,7 +2799,7 @@ input.has-unresolved-var {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
 }
@@ -2811,7 +2818,7 @@ input.has-unresolved-var {
   gap: 8px;
 }
 .grpc-target {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   max-width: 40%;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2915,7 +2922,7 @@ input.has-unresolved-var {
 }
 .grpc-result-body {
   margin: 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.45;
   white-space: pre-wrap;
@@ -2924,7 +2931,7 @@ input.has-unresolved-var {
 .grpc-result-error,
 .grpc-event-text {
   color: var(--danger-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -2986,7 +2993,7 @@ input.has-unresolved-var {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--accent);
 }
@@ -3024,13 +3031,13 @@ input.has-unresolved-var {
   border-bottom: none;
 }
 .mock-routes code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   color: var(--text);
   overflow-wrap: anywhere;
 }
 .mock-method {
   min-width: 52px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
   color: var(--text-dim);
@@ -3084,7 +3091,7 @@ input.has-unresolved-var {
   max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
 }
 
 /* Server-side mocks (Cloud tab) */
@@ -3212,7 +3219,7 @@ input.has-unresolved-var {
   min-width: 220px;
 }
 .mock-endpoint-path code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   color: var(--text);
   overflow-wrap: anywhere;
 }
@@ -3672,7 +3679,7 @@ body {
 }
 .cloud-conflict-ids {
   color: var(--text-dim);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 
@@ -3816,7 +3823,7 @@ body {
   flex-wrap: wrap;
 }
 .team-member-id code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 .team-member-sub {
@@ -3900,7 +3907,7 @@ body {
   border-radius: 4px;
   background: var(--bg-3);
   color: var(--accent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 .team-invite-link:focus {
@@ -3950,7 +3957,7 @@ body {
   font-size: 11px;
 }
 .team-audit-meta code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 .team-audit-more {
@@ -4018,7 +4025,7 @@ body {
   font-size: 11px;
 }
 .device-meta code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 .device-row .mini-btn {
@@ -4089,7 +4096,7 @@ body {
   font-size: 11px;
 }
 .conflict-meta code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 .conflict-actions {
@@ -4363,7 +4370,7 @@ body {
 }
 .comment-author {
   color: var(--accent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
 }
 .comment-time {
@@ -5126,7 +5133,7 @@ body {
 }
 
 .validation-key {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   color: var(--text, #e7e9ee);
 }
@@ -5137,7 +5144,7 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-dim, #8b93a3);
 }
@@ -5706,7 +5713,7 @@ select:not([multiple])::-ms-expand {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 .dashboard-recent-time {
@@ -5761,7 +5768,7 @@ select:not([multiple])::-ms-expand {
   border-radius: 4px;
   background: var(--bg-2);
   color: var(--text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
 }
 .dashboard-collections {
@@ -5921,7 +5928,7 @@ select:not([multiple])::-ms-expand {
 .command-hint {
   flex: 0 0 auto;
   color: var(--text-dim);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
 }
 .command-empty {
@@ -5944,7 +5951,7 @@ select:not([multiple])::-ms-expand {
   border-radius: 3px;
   background: var(--bg-2);
   color: var(--text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 10px;
 }
 
@@ -5983,7 +5990,7 @@ select:not([multiple])::-ms-expand {
 .diff-summary {
   display: flex;
   gap: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 11.5px;
 }
 .diff-add-count { color: var(--green); }
@@ -5995,7 +6002,7 @@ select:not([multiple])::-ms-expand {
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--bg-2);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.55;
 }
@@ -6074,7 +6081,7 @@ select:not([multiple])::-ms-expand {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
 }
 .mcp-call-client {
   color: var(--text-dim);
@@ -6123,7 +6130,7 @@ select:not([multiple])::-ms-expand {
   gap: 8px;
   padding: 1px 4px;
   color: var(--text-dim);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   opacity: 0.8;
 }
@@ -6154,7 +6161,7 @@ select:not([multiple])::-ms-expand {
   min-width: 0;
 }
 .secret-scan-key {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
 }
 .secret-scan-scope {
@@ -6923,7 +6930,7 @@ select:not([multiple])::-ms-expand {
 
 .kv-bulk-text {
   min-height: 260px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.5;
   resize: vertical;
@@ -7156,7 +7163,7 @@ select:not([multiple])::-ms-expand {
 .console-list {
   flex: 1;
   overflow-y: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 .console-empty {
@@ -7167,7 +7174,7 @@ select:not([multiple])::-ms-expand {
   gap: 6px;
   height: 100%;
   color: var(--text-dim);
-  font-family: inherit;
+  font-family: var(--font-ui);
 }
 .console-empty strong {
   color: var(--text);
