@@ -2996,6 +2996,7 @@ export default function App() {
       {varsModalEnvironment && (
         <EnvironmentModal
           environment={varsModalEnvironment}
+          environments={store.environments}
           onClose={() => setEnvModalId(null)}
           onChange={(variables) =>
             store.setEnvironments(

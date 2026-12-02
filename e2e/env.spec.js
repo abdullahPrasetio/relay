@@ -31,3 +31,32 @@ test('creates and selects an environment from the sidebar menu', async () => {
 
   await closeApp(session);
 });
+test('duplicates an environment and copies missing keys from another', async () => {
+  const session = await launchApp();
+  const { page } = session;
+  try {
+    // Create "Dev" with one variable via the env menu.
+    await page.getByTestId('env-trigger').click();
+    await page.getByText('New environment…').click();
+    await page.locator('.modal input').fill('Dev');
+    await page.locator('.modal input').press('Enter');
+    const popover = page.locator('.env-popover');
+    await popover.locator('input[placeholder="Variable"]').first().fill('base_url');
+    await popover.locator('input[placeholder="Value"]').first().fill('http://localhost:3000');
+    // Duplicate: the copy becomes active and keeps the variable.
+    await popover.getByRole('button', { name: 'Duplicate environment' }).click();
+    await expect(page.getByTestId('env-trigger')).toContainText('Dev Copy');
+    await expect(popover.locator('input[placeholder="Variable"]').first()).toHaveValue('base_url');
+    // Add a key only to the copy, then pull it back into Dev.
+    await popover.locator('input[placeholder="Variable"]').nth(1).fill('token');
+    await page.getByTestId('env-trigger').click();
+    await page.locator('.env-menu-item', { hasText: /^Dev$/ }).click();
+    await page.getByTestId('env-trigger').click();
+    await page.getByText('Edit variables').click();
+    await page.getByTestId('env-copy-from').selectOption({ label: 'Dev Copy' });
+    await expect(popover.getByRole('status')).toHaveText('Added 1 variable from Dev Copy.');
+    await expect(popover.locator('input[placeholder="Variable"]').nth(1)).toHaveValue('token');
+  } finally {
+    await closeApp(session);
+  }
+});

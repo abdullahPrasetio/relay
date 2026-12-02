@@ -19,6 +19,7 @@ import { collectionToHtml, suggestDocsName } from '../lib/apiDocs.js';
 import ExportDocsModal from './ExportDocsModal.jsx';
 import { importAny } from '../lib/import/index.js';
 import { toPostmanEnvironment, fromPostmanEnvironment } from '../lib/environmentFormat.js';
+import { withDuplicate } from '../lib/environmentCopy.js';
 import TreeNode from './TreeNode.jsx';
 import ContextMenu from './ContextMenu.jsx';
 import Icon from './Icon.jsx';
@@ -904,7 +905,7 @@ function EnvironmentsPanel({ environments, activeEnvId, onSelectEnv, onChangeEnv
       {environments.length === 0 && (
         <div className="sidebar-empty">No environments yet. Click “+ New”.</div>
       )}
-      {environments.map((e) => (
+      {environments.map((e, i) => (
         <div
           key={e.id}
           className={`tree-row request-row ${e.id === activeEnvId ? 'active' : ''}`}
@@ -923,6 +924,15 @@ function EnvironmentsPanel({ environments, activeEnvId, onSelectEnv, onChangeEnv
               }}
             >
               <Icon name="gear" size={14} />
+            </button>
+            <button
+              className="icon-btn"
+              title="Duplicate environment"
+              aria-label="Duplicate environment"
+              data-tour={i === 0 ? 'environments.duplicate' : undefined}
+              onClick={() => onChangeEnvironments(withDuplicate(environments, e.id).environments)}
+            >
+              <Icon name="copy" size={14} />
             </button>
             <button className="icon-btn" title="Export environment" onClick={() => exportEnv(e)}>
               <Icon name="upload" size={14} />

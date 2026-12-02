@@ -316,6 +316,15 @@ Token dynamic yang tidak dikenal dibiarkan dan dilaporkan sebagai unresolved.
 - Secret scan mencari nilai yang tampak token/API key tetapi masih default,
   lalu menawarkan **Mark as secret**.
 
+### 6.4 Duplicate dan copy antar environment
+
+- **Duplicate**: ikon copy di daftar Environments atau di popover environment.
+  Hasilnya `<nama> Copy` dengan semua variable (termasuk tipe secret), disisipkan
+  tepat setelah aslinya.
+- **Copy missing variables from…**: di editor environment, pilih environment lain
+  untuk menambahkan key yang belum ada beserta nilainya. Key yang sudah ada tidak
+  ditimpa.
+
 ## 7. Script runtime
 
 ### 7.1 Sandbox

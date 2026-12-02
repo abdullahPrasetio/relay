@@ -293,6 +293,30 @@ export const FEATURE_TOURS = [
     priority: 10,
   },
 
+  {
+    id: 'environments.duplicate',
+    surface: 'environments',
+    group: 'Variables',
+    title: 'Duplicate an environment',
+    body: 'Copy an environment with all its variables, then change only what differs.',
+    anchor: '[data-tour="environments.duplicate"]',
+    placement: 'right',
+    introducedIn: '0.36.0',
+    auto: false,
+    priority: 20,
+  },
+  {
+    id: 'environments.copyFrom',
+    surface: 'environments',
+    group: 'Variables',
+    title: 'Copy missing variables',
+    body: 'Pull keys from another environment so both have the same variables. Existing values are kept.',
+    anchor: '[data-tour="environments.copyFrom"]',
+    placement: 'bottom',
+    introducedIn: '0.36.0',
+    auto: false,
+    priority: 30,
+  },
   // ---- History -------------------------------------------------------------
   {
     id: 'history.list',
