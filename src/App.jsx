@@ -36,6 +36,8 @@ import FeatureGuideModal from './components/FeatureGuideModal.jsx';
 import WhatsNewModal from './components/WhatsNewModal.jsx';
 import UpdateModal from './components/UpdateModal.jsx';
 import UpdateCheckModal from './components/UpdateCheckModal.jsx';
+import ConsolePanel, { StatusBar } from './components/ConsolePanel.jsx';
+import { appendConsole, consoleEntriesForSend } from './lib/consoleLog.js';
 import { markDonationPromptShown, shouldShowDonationPrompt } from './lib/donationPrompt.js';
 import { readUpdateChannel, writeUpdateChannel } from './lib/updateChannel.js';
 import RequestSettingsModal from './components/RequestSettingsModal.jsx';
@@ -350,6 +352,8 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [consoleOpen, setConsoleOpen] = useState(false);
+  const [consoleEntries, setConsoleEntries] = useState([]);
   const [donationOpen, setDonationOpen] = useState(false);
   const [appPlatform, setAppPlatform] = useState('');
   const [appVersion, setAppVersion] = useState('');
@@ -1850,6 +1854,13 @@ export default function App() {
         ? { ran: false, logs: [] }
         : await runPreRequest(preScript, scriptContext, tab.request, { trusted });
       if (pre.error) {
+        setConsoleEntries((prev) =>
+          appendConsole(prev, consoleEntriesForSend({
+            at: new Date().toISOString(),
+            preLogs: [...(pre.logs || []), { level: 'error', text: `Pre-request script error: ${pre.error}` }]
+              .map((entry) => maskLogEntry(entry, secretPlaintexts)),
+          }))
+        );
         updateTab(activeTabId, {
           response: { ok: false, error: `Pre-request script error: ${pre.error}`, timeMs: 0 },
           testResults: null,
@@ -1927,6 +1938,19 @@ export default function App() {
           : result;
 
       updateTab(activeTabId, { response: responseWithDiag, testResults: maskedTestResults });
+      setConsoleEntries((prev) =>
+        appendConsole(prev, consoleEntriesForSend({
+          at: new Date().toISOString(),
+          preLogs: [
+            ...(scriptsSkipped ? [{ level: 'log', text: 'Scripts skipped: collection not trusted' }] : []),
+            ...(pre.logs || []),
+          ].map((entry) => maskLogEntry(entry, secretPlaintexts)),
+          warnings: [...unresolved].map((token) => ({ level: 'warn', text: `Unresolved variable ${token}` })),
+          request: { method: resolved.method, url: maskSecrets(resolved.url, secretPlaintexts) },
+          result: responseWithDiag,
+          testLogs: maskedTestResults?.logs || [],
+        }))
+      );
       const currentSnapshot = responseSnapshot(responseWithDiag);
       if (tab.request?.id && currentSnapshot) {
         saveResponseHistory(
@@ -2626,8 +2650,19 @@ export default function App() {
         setCommandOpen(true);
       }
     }
+    // Postman's Console shortcut is Cmd/Ctrl+Alt+C; the handler above rejects Alt.
+    function onConsoleKey(e) {
+      if ((e.metaKey || e.ctrlKey) && e.altKey && e.code === 'KeyC') {
+        e.preventDefault();
+        setConsoleOpen((v) => !v);
+      }
+    }
     window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
+    window.addEventListener('keydown', onConsoleKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('keydown', onConsoleKey, true);
+    };
   }, [tabs, activeTabId, send, save, closeTab]);
 
   const varsModalCollection = store.collections.find((c) => c.id === varsModalCollectionId);
@@ -2892,6 +2927,18 @@ export default function App() {
           )}
         </main>
       </div>
+      {consoleOpen && (
+        <ConsolePanel
+          entries={consoleEntries}
+          onClear={() => setConsoleEntries([])}
+          onClose={() => setConsoleOpen(false)}
+        />
+      )}
+      <StatusBar
+        consoleOpen={consoleOpen}
+        onToggleConsole={() => setConsoleOpen((v) => !v)}
+        errorCount={consoleEntries.filter((e) => e.level === 'error').length}
+      />
 
       {saveModal && (
         <SaveRequestModal

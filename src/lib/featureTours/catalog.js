@@ -474,6 +474,19 @@ export const FEATURE_TOURS = [
     priority: 70,
   },
 
+  {
+    id: 'app.console',
+    surface: 'global',
+    group: 'Debugging',
+    title: 'Console',
+    body: 'See every request, response, and console.log from pre-request and post-response scripts in one place.',
+    anchor: '[data-tour="app.console"]',
+    placement: 'top',
+    introducedIn: '0.35.0',
+    announce: true,
+    auto: false,
+    priority: 80,
+  },
   // ---- Guide-only advanced features ---------------------------------------
   {
     id: 'help.featureGuide',

@@ -358,6 +358,16 @@ Library di luar allow-list tidak tersedia.
 - Tolak = script dilewati dan dicatat; terima = collection ditandai trusted.
 - Collection Runner memakai keputusan trust yang sama.
 
+### 7.5 Console
+
+- Panel bawah aplikasi (tombol **Console** di status bar, atau Cmd/Ctrl+Alt+C).
+- Satu aliran untuk semua send: log pre-request, warning variabel unresolved,
+  entri network (method, URL, status, waktu), lalu log post-response.
+- Entri network bisa dibuka untuk melihat request/response headers dan body.
+- Filter level (All Logs, Log, Info, Warning, Error, Network), pencarian, Clear.
+- Hanya di memori sesi: 1000 entri terakhir, body dipotong di 64 KB, secret dimask.
+- Belum mencatat Collection Runner, `pm.sendRequest`, WebSocket/gRPC/MQTT.
+
 ## 8. Network
 
 ### 8.1 Presedensi

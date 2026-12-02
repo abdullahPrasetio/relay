@@ -1,0 +1,86 @@
+import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { closeApp, launchAppAt, makeUserData } from './helpers/app.js';
+
+let server;
+test.afterEach(async () => {
+  if (server) await new Promise((resolve) => server.close(resolve));
+  server = null;
+});
+
+function seed(url) {
+  return {
+    schemaVersion: 3,
+    activeWorkspaceId: 'ws_console',
+    workspaces: [
+      {
+        id: 'ws_console',
+        name: 'Default',
+        collections: [
+          {
+            id: 'col_console',
+            name: 'Console',
+            scriptsTrusted: true,
+            variables: [],
+            items: [
+              {
+                id: 'req_console',
+                type: 'request',
+                name: 'Console request',
+                method: 'GET',
+                url,
+                headers: [],
+                preRequest: "console.log('from pre-request')",
+                tests: "console.warn('from post-response', pm.response.code)",
+              },
+            ],
+          },
+        ],
+        environments: [],
+        globals: [],
+        history: [],
+        activeEnvId: null,
+      },
+    ],
+  };
+}
+
+test('console shows script logs and the network call in order', async () => {
+  server = http.createServer((req, res) => {
+    res.setHeader('content-type', 'application/json');
+    res.end('{"hello":"console"}');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const url = `http://127.0.0.1:${server.address().port}/ping`;
+  const userData = makeUserData();
+  fs.writeFileSync(path.join(userData, 'rest-tamer-data.json'), JSON.stringify(seed(url)));
+  const session = await launchAppAt(userData);
+  const { page } = session;
+  try {
+    await page.getByTestId('console-toggle').click();
+    const panel = page.getByTestId('console-panel');
+    await expect(panel).toContainText('No logs yet');
+    await page.waitForSelector('.collection-row');
+    await page.getByTestId('collections-expand-all').click();
+    await page.locator('.request-row', { hasText: 'Console request' }).click();
+    await page.locator('.request-panel .send-btn').click();
+    const rows = panel.locator('.console-list > *');
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(0)).toContainText('from pre-request');
+    await expect(rows.nth(1)).toContainText(url);
+    await expect(rows.nth(1)).toContainText('200');
+    await expect(rows.nth(2)).toContainText('from post-response 200');
+    await rows.nth(1).locator('button').click();
+    await expect(panel).toContainText('{"hello":"console"}');
+    await panel.getByLabel('Log level').selectOption('warn');
+    await expect(rows).toHaveCount(1);
+    await panel.getByRole('button', { name: 'Clear' }).click();
+    await expect(panel).toContainText('No logs yet');
+    await page.keyboard.press('ControlOrMeta+Alt+KeyC');
+    await expect(panel).toBeHidden();
+  } finally {
+    await closeApp(session);
+  }
+});
