@@ -2692,6 +2692,7 @@ export default function App() {
         onSearch={setGlobalSearch}
         onOpenFeatureGuide={tours.openGuide}
         onStartTips={() => tours.startManualTour(tourSurface)}
+        onOpenSettings={() => setSettingsOpen(true)}
       />
 
       {store.saveError && (

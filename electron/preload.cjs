@@ -15,6 +15,9 @@ function subscribe(channel, cb) {
 }
 
 contextBridge.exposeInMainWorld('api', {
+  // Synchronous so the header can reserve space for window controls before first paint.
+  platform: process.platform,
+  setTitleBarColors: (colors) => ipcRenderer.invoke('window:titlebar-colors', colors),
   sendRequest: (request, requestId) => ipcRenderer.invoke('http:send', { request, requestId }),
   abortRequest: (requestId) => ipcRenderer.invoke('http:abort', requestId),
   wsConnect: (payload) => ipcRenderer.invoke('ws:connect', payload),

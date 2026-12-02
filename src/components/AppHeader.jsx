@@ -1,30 +1,63 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import WorkspaceSwitcher from './WorkspaceSwitcher.jsx';
+import Icon from './Icon.jsx';
 
-// Top application bar: brand, workspace switcher, a centered search field, and
-// the signed-in account label. App-level actions live in the activity rail so
-// the header stays uncluttered.
-export default function AppHeader({ store, cloud, searchQuery, onSearch, onOpenFeatureGuide, onStartTips }) {
+const isMac = typeof document !== 'undefined' && document.documentElement.dataset.platform === 'darwin';
+
+function initials(user) {
+  const source = String(user?.name || user?.email || '').trim();
+  if (!source) return '?';
+  const words = source.split(/[\s@._-]+/).filter(Boolean);
+  return ((words[0]?.[0] || '') + (words[1]?.[0] || '')).toUpperCase() || '?';
+}
+
+// Keep the Windows caption buttons (drawn by the OS over the header) in the
+// header's colors when the theme changes. No-op on other platforms.
+function useTitleBarColors() {
+  useEffect(() => {
+    const api = window.api;
+    if (api?.platform !== 'win32' || !api.setTitleBarColors) return undefined;
+    const sync = () => {
+      const style = getComputedStyle(document.documentElement);
+      const color = style.getPropertyValue('--titlebar-bg').trim();
+      const symbolColor = style.getPropertyValue('--text').trim();
+      api.setTitleBarColors({ color, symbolColor }).catch(() => {});
+    };
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-accent'] });
+    return () => observer.disconnect();
+  }, []);
+}
+
+// Top application bar, also used as the window title bar (drag region).
+// Brand, workspace switcher, a centered search field, and account actions.
+export default function AppHeader({ store, cloud, searchQuery, onSearch, onOpenFeatureGuide, onStartTips, onOpenSettings }) {
+  useTitleBarColors();
   return (
     <header className="topbar">
       <div className="topbar-left">
         <span className="brand">
-          <span className="brand-dot" />
+          <span className="brand-mark" aria-hidden="true">R</span>
           Relay
         </span>
+        <span className="topbar-divider" aria-hidden="true" />
         <WorkspaceSwitcher store={store} cloud={cloud} />
       </div>
-
       <div className="topbar-center">
-        <input
-          className="global-search"
-          data-tour="app.search"
-          placeholder="Search requests, collections…"
-          value={searchQuery}
-          onChange={(e) => onSearch(e.target.value)}
-        />
+        <label className="global-search-wrap">
+          <Icon name="search" size={14} className="global-search-icon" />
+          <input
+            className="global-search"
+            data-tour="app.search"
+            placeholder="Search"
+            aria-label="Search requests and collections"
+            value={searchQuery}
+            onChange={(e) => onSearch(e.target.value)}
+          />
+          <kbd className="global-search-kbd" title="Command palette">{isMac ? '⌘K' : 'Ctrl K'}</kbd>
+        </label>
       </div>
-
       <div className="topbar-right">
         <button
           type="button"
@@ -46,13 +79,19 @@ export default function AppHeader({ store, cloud, searchQuery, onSearch, onOpenF
         >
           ?
         </button>
+        {onOpenSettings && (
+          <button type="button" className="topbar-icon" title="Settings" aria-label="Settings" onClick={onOpenSettings}>
+            <Icon name="gear" size={15} />
+          </button>
+        )}
         {cloud?.signedIn && (
           <span
-            className="cloud-account-email"
+            className="topbar-avatar"
             title={cloud.user?.email || 'Relay Cloud'}
             data-testid="cloud-account"
           >
-            {cloud.user?.email || cloud.user?.name || 'Relay Cloud'}
+            <span aria-hidden="true">{initials(cloud.user)}</span>
+            <span className="sr-only">{cloud.user?.email || cloud.user?.name || 'Relay Cloud'}</span>
           </span>
         )}
       </div>

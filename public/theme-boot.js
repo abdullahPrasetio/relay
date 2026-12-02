@@ -36,3 +36,5 @@
     /* preference unreadable: the default dark palette applies */
   }
 })();
+// Separate from the theme block so a bad stored preference cannot skip it.
+document.documentElement.dataset.platform = (window.api && window.api.platform) || 'web';

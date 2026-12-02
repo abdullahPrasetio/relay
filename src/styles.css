@@ -7298,3 +7298,142 @@ select:not([multiple])::-ms-expand {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* ===== Title bar (header doubles as window chrome) =====
+   macOS: traffic lights sit inset at the left, so the header reserves 80px.
+   Windows: the OS draws min/max/close over the right edge; the Window Controls
+   Overlay env() vars give their exact width at any DPI, 140px is the fallback. */
+:root {
+  --titlebar-bg: var(--bg-2);
+  --titlebar-h: 44px;
+}
+.topbar {
+  height: var(--titlebar-h);
+  padding: 0 12px 0 14px;
+  background: var(--titlebar-bg);
+  column-gap: 16px;
+  user-select: none;
+}
+[data-platform='darwin'] .topbar {
+  padding-left: 80px;
+}
+[data-platform='win32'] .topbar {
+  padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 140px)) + 8px);
+}
+/* Everything clickable opts out of the drag region; empty header space drags. */
+.topbar button,
+.topbar input,
+.topbar label,
+.topbar kbd,
+.topbar .ws-switcher,
+.topbar-avatar,
+.modal-backdrop,
+.command-backdrop,
+.kebab-backdrop,
+.kebab-menu,
+.ws-menu,
+.feature-tour-backdrop,
+.feature-tour-card {
+  -webkit-app-region: no-drag;
+}
+.topbar-right {
+  -webkit-app-region: drag;
+}
+.topbar .brand {
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.topbar-left {
+  gap: 10px;
+}
+.topbar-left .topbar-divider {
+  height: 18px;
+}
+.topbar .ws-button {
+  background: transparent;
+  border-color: transparent;
+}
+.topbar .ws-button:hover {
+  background: var(--bg-3);
+}
+.global-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.global-search-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--text-faint);
+  pointer-events: none;
+}
+.topbar .global-search {
+  height: 30px;
+  padding: 0 52px 0 32px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.global-search-kbd {
+  position: absolute;
+  right: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-faint);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  pointer-events: none;
+}
+.topbar-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.topbar-icon:hover {
+  background: var(--bg-3);
+  color: var(--text);
+}
+.topbar-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

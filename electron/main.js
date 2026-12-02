@@ -164,6 +164,7 @@ function forwardGrpcEvent(id, event) {
 }
 
 function createWindow() {
+  const TITLEBAR_HEIGHT = 44;
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -171,6 +172,17 @@ function createWindow() {
     minHeight: 600,
     backgroundColor: '#0f1115',
     title: 'Relay',
+    // Custom title bar: the app header doubles as the window chrome. macOS keeps
+    // its traffic lights inset; Windows keeps native min/max/close drawn over the
+    // header's right edge. Linux stays on the native frame (overlay support varies).
+    ...(process.platform === 'darwin'
+      ? { titleBarStyle: 'hiddenInset', trafficLightPosition: { x: 16, y: 15 } }
+      : process.platform === 'win32'
+        ? {
+            titleBarStyle: 'hidden',
+            titleBarOverlay: { color: '#161a21', symbolColor: '#e6e9ef', height: TITLEBAR_HEIGHT },
+          }
+        : {}),
     webPreferences: {
       // Lock the renderer down: no Node, isolated context, bridge only.
       preload: path.join(__dirname, 'preload.cjs'),
@@ -1007,6 +1019,15 @@ function registerIpc() {
 
   // Read-only app metadata. The renderer uses `isPackaged` to avoid showing
   // release-only prompts (such as the daily donation reminder) in dev/tests.
+  // Windows draws its caption buttons in the overlay; keep their colors in step
+  // with the light/dark header. Only plain #rrggbb values are accepted.
+  ipcMain.handle('window:titlebar-colors', (_event, colors) => {
+    const hex = /^#[0-9a-f]{6}$/i;
+    if (process.platform !== 'win32' || !mainWindow || mainWindow.isDestroyed()) return false;
+    if (!hex.test(colors?.color || '') || !hex.test(colors?.symbolColor || '')) return false;
+    mainWindow.setTitleBarOverlay({ color: colors.color, symbolColor: colors.symbolColor, height: 44 });
+    return true;
+  });
   ipcMain.handle('app:info', () => ({
     version: app.getVersion(),
     isPackaged: app.isPackaged,
