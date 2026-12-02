@@ -2925,15 +2925,16 @@ export default function App() {
           )}
             </>
           )}
+          {/* Inside the workspace so the rail and sidebar keep their full height. */}
+          {consoleOpen && (
+            <ConsolePanel
+              entries={consoleEntries}
+              onClear={() => setConsoleEntries([])}
+              onClose={() => setConsoleOpen(false)}
+            />
+          )}
         </main>
       </div>
-      {consoleOpen && (
-        <ConsolePanel
-          entries={consoleEntries}
-          onClear={() => setConsoleEntries([])}
-          onClose={() => setConsoleOpen(false)}
-        />
-      )}
       <StatusBar
         consoleOpen={consoleOpen}
         onToggleConsole={() => setConsoleOpen((v) => !v)}
