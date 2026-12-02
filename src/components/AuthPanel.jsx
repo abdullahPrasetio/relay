@@ -15,6 +15,21 @@ const BASE_TYPES = [
   { id: 'jwt', label: 'JWT Bearer' },
 ];
 
+// Left-column copy per type (Postman's split layout).
+const TYPE_HINTS = {
+  inherit: 'This request uses the authorization set on its parent collection or folder.',
+  none: 'This request does not use any authorization.',
+  bearer: 'The Authorization header is generated automatically when you send the request.',
+  basic: 'Username and password are sent Base64-encoded in the Authorization header.',
+  apikey: 'The key and value are added to the request header or query params.',
+  oauth1: 'The request is signed with OAuth 1.0 parameters when you send it.',
+  oauth2: 'Get an access token, then Relay sends it with every request.',
+  digest: 'Relay answers the server digest challenge with these credentials.',
+  ntlm: 'Relay performs the NTLM handshake with these credentials.',
+  awsv4: 'The request is signed with AWS Signature Version 4 when you send it.',
+  jwt: 'A JWT is signed from the payload and sent as a Bearer token.',
+};
+
 const textareaStyle = {
   flex: 1,
   minHeight: 90,
@@ -44,27 +59,19 @@ export default function AuthPanel({ auth, onChange, allowInherit = false }) {
 
   return (
     <div className="auth-panel">
-      <div className="auth-row">
-        <label>Type</label>
-        <select value={auth.type} onChange={(e) => set({ type: e.target.value })}>
+      <aside className="auth-type">
+        <label htmlFor="auth-type-select">Auth Type</label>
+        <select id="auth-type-select" value={auth.type} onChange={(e) => set({ type: e.target.value })}>
           {TYPES.map((t) => (
             <option key={t.id} value={t.id}>
               {t.label}
             </option>
           ))}
         </select>
-      </div>
+        <p className="auth-hint">{TYPE_HINTS[auth.type]}</p>
+      </aside>
 
-      {auth.type === 'inherit' && (
-        <p className="auth-hint">
-          This request uses the authorization set on its parent collection.
-        </p>
-      )}
-
-      {auth.type === 'none' && (
-        <p className="auth-hint">This request does not use any authorization.</p>
-      )}
-
+      <div className="auth-fields">
       {auth.type === 'bearer' && (
         <div className="auth-row">
           <label>Token</label>
@@ -356,10 +363,10 @@ export default function AuthPanel({ auth, onChange, allowInherit = false }) {
           </p>
         </>
       )}
+      </div>
     </div>
   );
 }
-
 function OAuth2Form({ oauth2, onChange }) {
   const o = oauth2 || {};
   const [status, setStatus] = useState(null); // { type:'ok'|'err', msg }
