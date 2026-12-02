@@ -77,7 +77,9 @@ test('still imports a Postman collection', async () => {
 });
 test('imports a file dropped onto the sidebar', async () => {
   const page = await launch();
+  // Runs in the renderer, where DataTransfer exists; ESLint sees Node globals here.
   const dataTransfer = await page.evaluateHandle(() => {
+    // eslint-disable-next-line no-undef
     const dt = new DataTransfer();
     dt.items.add(new File(['curl https://example.com/drop'], 'drop.sh', { type: 'text/plain' }));
     return dt;
