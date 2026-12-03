@@ -89,3 +89,18 @@ test('imports a file dropped onto the sidebar', async () => {
     timeout: 5000,
   });
 });
+test('imports several dropped files at once, including a Postman environment', async () => {
+  const page = await launch();
+  const dataTransfer = await page.evaluateHandle(() => {
+    // eslint-disable-next-line no-undef
+    const dt = new DataTransfer();
+    dt.items.add(new File(['curl https://example.com/one'], 'one.sh', { type: 'text/plain' }));
+    const env = { name: 'Dropped Env', _postman_variable_scope: 'environment', values: [{ key: 'host', value: 'x', enabled: true }] };
+    dt.items.add(new File([JSON.stringify(env)], 'env.json', { type: 'application/json' }));
+    return dt;
+  });
+  await page.locator('[data-tour="collections.dropImport"]').dispatchEvent('drop', { dataTransfer });
+  await expect(page.locator('.collection-name', { hasText: 'cURL Import' })).toBeVisible({ timeout: 5000 });
+  await page.getByTestId('env-trigger').click();
+  await expect(page.getByTestId('env-menu')).toContainText('Dropped Env');
+});
