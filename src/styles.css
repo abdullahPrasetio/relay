@@ -917,21 +917,64 @@ body {
   margin-bottom: 8px;
 }
 .env-copy-from {
+  margin-bottom: 8px;
+}
+.env-copy-source {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
+  color: var(--text-dim);
 }
-.env-copy-from select {
+.env-copy-source select {
+  flex: 1;
   background: var(--bg-3);
   border: 1px solid var(--border);
   color: var(--text);
-  padding: 5px 8px;
+  padding: 6px 8px;
   border-radius: 4px;
 }
-.env-copy-note {
+.env-copy-list {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.env-copy-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+.env-copy-row:last-child {
+  border-bottom: 0;
+}
+.env-copy-all {
   color: var(--text-dim);
+  background: var(--bg-3);
+}
+.env-copy-key {
+  flex: 0 0 40%;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.env-copy-value {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
   font-size: 12px;
+}
+.env-copy-exists {
+  flex: 0 0 auto;
+  color: var(--yellow);
+  font-size: 11px;
 }
 .env-hint {
   color: var(--text-dim);

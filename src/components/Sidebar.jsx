@@ -22,6 +22,7 @@ import { toPostmanEnvironment, fromPostmanEnvironment } from '../lib/environment
 import { renameEnvironment, withDuplicate } from '../lib/environmentCopy.js';
 import TreeNode from './TreeNode.jsx';
 import ContextMenu from './ContextMenu.jsx';
+import { CopyVariablesModal } from './CopyVariablesFrom.jsx';
 import Icon from './Icon.jsx';
 import EnvBar from './EnvBar.jsx';
 import { useDialogs } from './Dialogs.jsx';
@@ -833,6 +834,24 @@ function filterTree(items, query) {
 // Environments list panel (shown when the rail selects "Environments").
 function EnvironmentsPanel({ environments, activeEnvId, onSelectEnv, onChangeEnvironments, onEditEnvironment, dialogs }) {
   const envFileRef = useRef(null);
+  const [envMenu, setEnvMenu] = useState(null); // { id, x, y } for the right-click menu
+  const [copyTargetId, setCopyTargetId] = useState(null);
+  const copyTarget = environments.find((e) => e.id === copyTargetId) || null;
+  // Same actions in the kebab and the right-click menu.
+  const envItems = (env) => [
+    {
+      label: 'Edit variables',
+      onClick: () => {
+        onSelectEnv(env.id);
+        onEditEnvironment(env.id);
+      },
+    },
+    { label: 'Rename', onClick: () => renameEnv(env) },
+    { label: 'Duplicate', onClick: () => onChangeEnvironments(withDuplicate(environments, env.id).environments) },
+    ...(environments.length > 1 ? [{ label: 'Copy variables from…', onClick: () => setCopyTargetId(env.id) }] : []),
+    { label: 'Export', onClick: () => exportEnv(env) },
+    { label: 'Delete', danger: true, onClick: () => removeEnv(env.id, env.name) },
+  ];
 
   async function addEnv() {
     const name = await dialogs.prompt('Environment name', 'New Environment', {
@@ -911,61 +930,49 @@ function EnvironmentsPanel({ environments, activeEnvId, onSelectEnv, onChangeEnv
         <div className="sidebar-empty">No environments yet. Click “+ New”.</div>
       )}
       {environments.map((e, i) => (
+        <React.Fragment key={e.id}>
         <div
-          key={e.id}
           className={`tree-row request-row ${e.id === activeEnvId ? 'active' : ''}`}
           onClick={() => onSelectEnv(e.id)}
+          onContextMenu={(ev) => {
+            ev.preventDefault();
+            setEnvMenu({ id: e.id, x: ev.clientX, y: ev.clientY });
+          }}
         >
           <span className="tree-icon"><Icon name="globe" size={15} /></span>
           <span className="tree-label" onDoubleClick={() => renameEnv(e)} title="Double-click to rename">{e.name}</span>
           {e.id === activeEnvId && <span className="env-active-dot" title="Active" />}
-          <span className="kebab-wrap" onClick={(ev) => ev.stopPropagation()}>
-            <button
-              className="icon-btn"
-              title="Edit variables"
-              onClick={() => {
-                onSelectEnv(e.id);
-                onEditEnvironment(e.id);
-              }}
-            >
-              <Icon name="gear" size={14} />
-            </button>
-            <button
-              className="icon-btn"
-              title="Rename environment"
-              aria-label="Rename environment"
-              data-tour={i === 0 ? 'environments.rename' : undefined}
-              onClick={() => renameEnv(e)}
-            >
-              <Icon name="edit" size={14} />
-            </button>
-            <button
-              className="icon-btn"
-              title="Duplicate environment"
-              aria-label="Duplicate environment"
-              data-tour={i === 0 ? 'environments.duplicate' : undefined}
-              onClick={() => onChangeEnvironments(withDuplicate(environments, e.id).environments)}
-            >
-              <Icon name="copy" size={14} />
-            </button>
-            <button className="icon-btn" title="Export environment" onClick={() => exportEnv(e)}>
-              <Icon name="upload" size={14} />
-            </button>
-            <button className="icon-btn" title="Delete" onClick={() => removeEnv(e.id, e.name)}>
-              <Icon name="close" size={14} />
-            </button>
-          </span>
+          <CollectionKebab
+            items={envItems(e)}
+            tour={i === 0 ? 'environments.menu' : undefined}
+            title="Environment actions"
+          />
         </div>
+        {/* Outside the row so menu clicks do not also select the environment. */}
+        {envMenu?.id === e.id && (
+          <ContextMenu x={envMenu.x} y={envMenu.y} items={envItems(e)} onClose={() => setEnvMenu(null)} />
+        )}
+        </React.Fragment>
       ))}
+      {copyTarget && (
+        <CopyVariablesModal
+          target={copyTarget}
+          environments={environments}
+          onApply={(variables) =>
+            onChangeEnvironments(environments.map((env) => (env.id === copyTarget.id ? { ...env, variables } : env)))
+          }
+          onClose={() => setCopyTargetId(null)}
+        />
+      )}
     </div>
   );
 }
 
-function CollectionKebab({ items }) {
+function CollectionKebab({ items, tour = 'collections.menu', title = 'Collection actions' }) {
   const [open, setOpen] = useState(false);
   return (
     <span className="kebab-wrap" onClick={(e) => e.stopPropagation()}>
-      <button className="kebab-btn" data-tour="collections.menu" title="Collection actions" onClick={() => setOpen((v) => !v)}>
+      <button className="kebab-btn" data-tour={tour} title={title} aria-label={title} onClick={() => setOpen((v) => !v)}>
         <Icon name="kebab" size={16} />
       </button>
       {open && (

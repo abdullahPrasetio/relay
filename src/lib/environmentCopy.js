@@ -38,18 +38,26 @@ export function withDuplicate(environments, envId) {
 }
 
 /**
- * Add the variables from `source` whose keys `target` does not have yet.
- * Existing keys are never overwritten. Returns `{ variables, added }`.
+ * Copy the chosen `keys` from `sourceVars` into `targetVars`. Missing keys are
+ * appended; keys the target already has get the source value (the row keeps its
+ * position). Returns `{ variables, added, replaced }`.
  */
-export function copyMissingVariables(targetVars = [], sourceVars = []) {
-  const have = new Set(targetVars.map((v) => v.key).filter(Boolean));
-  const added = [];
-  for (const v of sourceVars) {
-    if (!v.key || have.has(v.key)) continue;
-    have.add(v.key);
-    added.push(cloneVar(v));
-  }
-  // Drop a trailing blank editor row so new keys do not land after it.
-  const base = targetVars.filter((v, i) => !(i === targetVars.length - 1 && !v.key && !v.value));
-  return { variables: added.length ? [...base, ...added] : targetVars, added: added.length };
+export function copyVariables(targetVars = [], sourceVars = [], keys = []) {
+  const wanted = new Set(keys);
+  const byKey = new Map(sourceVars.filter((v) => v.key && wanted.has(v.key)).map((v) => [v.key, v]));
+  let replaced = 0;
+  const variables = targetVars.map((row) => {
+    const src = row.key && byKey.get(row.key);
+    if (!src) return row;
+    byKey.delete(row.key);
+    replaced += 1;
+    const type = src.type ?? row.type;
+    return cloneVar({ ...row, value: src.value, enabled: src.enabled !== false, ...(type ? { type } : {}) });
+  });
+  const added = [...byKey.values()].map(cloneVar);
+  if (!added.length && !replaced) return { variables: targetVars, added: 0, replaced: 0 };
+  // Keep a trailing blank editor row last so new keys do not land after it.
+  const last = variables[variables.length - 1];
+  const blank = last && !last.key && !last.value ? [variables.pop()] : [];
+  return { variables: [...variables, ...added, ...blank], added: added.length, replaced };
 }

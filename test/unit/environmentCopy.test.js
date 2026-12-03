@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { copyMissingVariables, duplicateEnvironment, renameEnvironment, withDuplicate } from '../../src/lib/environmentCopy.js';
+import { copyVariables, duplicateEnvironment, renameEnvironment, withDuplicate } from '../../src/lib/environmentCopy.js';
 
 const dev = {
   id: 'env_dev',
@@ -37,19 +37,20 @@ describe('environmentCopy', () => {
     expect(withDuplicate([dev], 'missing').copy).toBeNull();
   });
 
-  it('adds only missing keys and never overwrites existing ones', () => {
+  it('copies only the chosen keys, adding missing ones and replacing existing values', () => {
+    const source = [...dev.variables, { key: 'region', value: 'ap-southeast-1', enabled: true }];
     const target = [
       { key: 'base_url', value: 'https://staging', enabled: true },
       { key: '', value: '', enabled: true },
     ];
-    const { variables, added } = copyMissingVariables(target, dev.variables);
-    expect(added).toBe(1);
+    const { variables, added, replaced } = copyVariables(target, source, ['token', 'base_url']);
+    expect({ added, replaced }).toEqual({ added: 1, replaced: 1 });
     expect(variables).toEqual([
-      { key: 'base_url', value: 'https://staging', enabled: true },
+      { key: 'base_url', value: 'http://localhost:3000', enabled: true },
       { key: 'token', value: 's3cret', type: 'secret', enabled: true },
+      { key: '', value: '', enabled: true },
     ]);
-    const again = copyMissingVariables(variables, dev.variables);
-    expect(again.added).toBe(0);
-    expect(again.variables).toBe(variables);
+    const none = copyVariables(target, source, []);
+    expect(none).toEqual({ variables: target, added: 0, replaced: 0 });
   });
 });

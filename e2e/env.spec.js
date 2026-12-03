@@ -53,8 +53,12 @@ test('duplicates an environment and copies missing keys from another', async () 
     await page.locator('.env-menu-item', { hasText: /^Dev$/ }).click();
     await page.getByTestId('env-trigger').click();
     await page.getByText('Edit variables').click();
-    await page.getByTestId('env-copy-from').selectOption({ label: 'Dev Copy' });
-    await expect(popover.getByRole('status')).toHaveText('Added 1 variable from Dev Copy.');
+    await page.getByTestId('env-copy-open').click();
+    await expect(page.getByTestId('env-copy-source')).toHaveValue(/.+/);
+    // Missing key preselected; existing key listed but not ticked.
+    await expect(page.locator('.env-copy-row', { hasText: 'token' }).locator('input')).toBeChecked();
+    await expect(page.locator('.env-copy-row', { hasText: 'base_url' }).locator('input')).not.toBeChecked();
+    await page.getByTestId('env-copy-apply').click();
     await expect(popover.locator('input[placeholder="Variable"]').nth(1)).toHaveValue('token');
     // Rename from the popover; the switcher shows the new name.
     await popover.getByRole('button', { name: 'Rename environment' }).click();
@@ -62,6 +66,21 @@ test('duplicates an environment and copies missing keys from another', async () 
     await page.locator('.modal input').press('Enter');
     await expect(page.getByTestId('env-trigger')).toContainText('Local');
     await expect(popover.locator('strong')).toHaveText('Local');
+    // Right-click in the Environments list offers the same actions.
+    await popover.getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('button', { name: 'Environments' }).first().click();
+    await page.locator('.tree-row', { hasText: 'Local' }).click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Duplicate' }).click();
+    await expect(page.locator('.tree-row', { hasText: 'Local Copy' })).toBeVisible();
+    // The ⋯ menu offers the same actions; double-click on the name renames.
+    await page.locator('.tree-row', { hasText: 'Local Copy' }).getByRole('button', { name: 'Environment actions' }).click();
+    await expect(page.locator('.kebab-menu')).toContainText('Copy variables from…');
+    await expect(page.locator('.kebab-menu').getByRole('button', { name: 'Export' })).toBeVisible();
+    await page.locator('.kebab-backdrop').click({ force: true });
+    await page.locator('.tree-row .tree-label', { hasText: 'Local Copy' }).dblclick();
+    await page.locator('.modal input').fill('QA');
+    await page.locator('.modal input').press('Enter');
+    await expect(page.locator('.tree-row', { hasText: /^QA$/ })).toBeVisible();
   } finally {
     await closeApp(session);
   }

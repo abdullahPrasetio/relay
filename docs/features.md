@@ -316,16 +316,17 @@ Token dynamic yang tidak dikenal dibiarkan dan dilaporkan sebagai unresolved.
 - Secret scan mencari nilai yang tampak token/API key tetapi masih default,
   lalu menawarkan **Mark as secret**.
 
-### 6.4 Duplicate dan copy antar environment
+### 6.4 Kelola environment
 
-- **Duplicate**: ikon copy di daftar Environments atau di popover environment.
-  Hasilnya `<nama> Copy` dengan semua variable (termasuk tipe secret), disisipkan
-  tepat setelah aslinya.
-- **Rename**: ikon pensil di daftar Environments atau di popover environment,
-  atau double-click nama environment. Nama kosong diabaikan.
-- **Copy missing variables from…**: di editor environment, pilih environment lain
-  untuk menambahkan key yang belum ada beserta nilainya. Key yang sudah ada tidak
-  ditimpa.
+- Setiap environment di daftar Environments punya menu ⋯ dan menu klik kanan
+  dengan aksi yang sama: Edit variables, Rename, Duplicate, Copy variables from…,
+  Export, Delete. Double-click nama juga membuka Rename.
+- **Duplicate**: hasilnya `<nama> Copy` dengan semua variable (termasuk tipe
+  secret), disisipkan tepat setelah aslinya. Juga ada di popover environment.
+- **Rename**: nama kosong diabaikan. Juga ada di popover environment.
+- **Copy variables from…**: pilih environment sumber lalu centang beberapa key.
+  Key yang belum ada sudah tercentang; key yang sudah ada ditandai
+  "replaces current" dan hanya ditimpa bila dicentang.
 
 ## 7. Script runtime
 
