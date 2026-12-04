@@ -12,7 +12,6 @@ import GrpcPanel from './components/GrpcPanel.jsx';
 import TabBar from './components/TabBar.jsx';
 import SplitPane from './components/SplitPane.jsx';
 import SaveRequestModal from './components/SaveRequestModal.jsx';
-import VariablesModal from './components/VariablesModal.jsx';
 import EnvironmentModal from './components/EnvironmentModal.jsx';
 import CollectionEditorModal from './components/CollectionEditorModal.jsx';
 import ValidationRulesModal from './components/ValidationRulesModal.jsx';
@@ -335,7 +334,6 @@ export default function App() {
   const openWebSocketRef = useRef(null);
   const wsReconnectTimers = useRef(new Map());
   const [saveModal, setSaveModal] = useState(null); // {request}
-  const [varsModalCollectionId, setVarsModalCollectionId] = useState(null);
   const [collectionEditorId, setCollectionEditorId] = useState(null);
   const [validationEditor, setValidationEditor] = useState(null); // { collectionId, nodeId }
   const [envModalId, setEnvModalId] = useState(null);
@@ -2671,8 +2669,6 @@ export default function App() {
     };
   }, [tabs, activeTabId, send, save, closeTab]);
 
-  const varsModalCollection = store.collections.find((c) => c.id === varsModalCollectionId);
-
   const varsModalEnvironment = store.environments.find((e) => e.id === envModalId);
   const editorCollection = store.collections.find((c) => c.id === collectionEditorId);
   const validationNode = (() => {
@@ -2952,20 +2948,6 @@ export default function App() {
           collections={store.collections}
           onCancel={() => setSaveModal(null)}
           onSave={doSaveToDestination}
-        />
-      )}
-
-      {varsModalCollection && (
-        <VariablesModal
-          collection={varsModalCollection}
-          onClose={() => setVarsModalCollectionId(null)}
-          onChange={(variables) =>
-            store.setCollections(
-              store.collections.map((c) =>
-                c.id === varsModalCollectionId ? { ...c, variables } : c
-              )
-            )
-          }
         />
       )}
 
