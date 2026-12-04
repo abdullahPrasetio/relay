@@ -721,8 +721,10 @@ Ringkasan:
 
 ## 19. Codegen, update, dan UX tambahan
 
-- **Generate code**: cURL, JavaScript `fetch`, Python `requests`, dan HTTPie dari
-  request aktif. Secret/auth sensitif diredaksi dari output code.
+- **Generate code** dari request aktif dalam 12 target: cURL, JavaScript
+  (`fetch`, axios), Python `requests`, HTTPie, Go `net/http`, Java OkHttp,
+  C# HttpClient, PHP cURL, Ruby Net::HTTP, Swift URLSession, Kotlin OkHttp.
+  Secret/auth sensitif diredaksi dari output code.
 - **Copy as cURL** tersedia dari command palette dan action menu.
 - **Visualizer**: `pm.visualizer.set()` dirender di tab visualizer yang
   di-sandbox.
