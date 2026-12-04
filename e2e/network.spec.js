@@ -183,3 +183,17 @@ test('previews a binary image response', async () => {
   await expect(page.getByRole('button', { name: 'Save as Example' })).toHaveCount(0);
   await expect(page.locator('.status-actions')).toContainText('Save');
 });
+test('a refused connection shows a readable failure with a hint', async () => {
+  // Grab a free port, then close it so nothing is listening there.
+  const port = await startHttp(() => {});
+  await new Promise((resolve) => server.close(resolve));
+  server = null;
+  launched = await launchApp();
+  const { page } = launched;
+  await send(page, `http://localhost:${port}/down`);
+  const failure = page.locator('.response-failure');
+  await expect(failure).toContainText('Could not send request');
+  await expect(failure.locator('.error-text')).toContainText('ECONNREFUSED');
+  await expect(failure).toContainText('server is running');
+  await expect(failure).not.toContainText('AggregateError');
+});

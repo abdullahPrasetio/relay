@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { describeRequestError } from '../lib/requestErrors.js';
 import CodeEditor from './CodeEditor.jsx';
 import JsonTree from './JsonTree.jsx';
 import VisualizerPanel from './VisualizerPanel.jsx';
@@ -53,13 +54,22 @@ export default function ResponsePanel({
   }
 
   if (!response.ok) {
+    const { title, hint } = describeRequestError(response);
     return (
       <section className="response-panel" data-tour="response.panel">
         <div className="response-status error" data-testid="response-status">
           <span className="status-pill error">Error</span>
           <span className="meta">{response.timeMs} ms</span>
         </div>
-        <pre className="response-body error-text">{response.error}</pre>
+        <div className="response-failure" role="alert">
+          <svg className="response-failure-icon" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <path d="M12 7.5v5.5M12 16.2v.3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          <strong className="response-failure-title">{title}</strong>
+          <pre className="error-text response-failure-message">{response.error}</pre>
+          {hint && <p className="response-failure-hint">{hint}</p>}
+        </div>
       </section>
     );
   }
