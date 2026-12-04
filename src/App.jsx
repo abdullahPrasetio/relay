@@ -2249,10 +2249,16 @@ export default function App() {
   );
 
   const addTab = useCallback(() => {
+    // The dashboard sits on an untouched blank tab: use that tab for the new
+    // request instead of leaving a second "Untitled Request" behind it.
+    if (showDashboard) {
+      updateTab(activeTabId, { dashboardDismissed: true });
+      return;
+    }
     const tab = newTab();
     setTabs((prev) => [...prev, tab]);
     setActiveTabId(tab.tabId);
-  }, []);
+  }, [showDashboard, activeTabId, updateTab]);
 
   const createCollection = useCallback(async () => {
     const name = await dialogs.prompt('Collection name', 'New Collection', {

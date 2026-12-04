@@ -351,3 +351,19 @@ test('sidebar Add Request opens the editor immediately', async () => {
     await closeApp(session);
   }
 });
+test('the + tab button on the dashboard opens one request, not two', async () => {
+  const session = await launchAppAt(makeUserData(), {}, { keepDashboard: true });
+  const { page } = session;
+  try {
+    await expect(page.getByTestId('workspace-dashboard')).toBeVisible();
+    await expect(page.locator('.req-tab')).toHaveCount(1);
+    await page.locator('.tabbar-add').click();
+    await expect(page.locator('.url-input')).toBeVisible();
+    await expect(page.locator('.req-tab')).toHaveCount(1);
+    // From a real request tab, + still adds a second tab.
+    await page.locator('.tabbar-add').click();
+    await expect(page.locator('.req-tab')).toHaveCount(2);
+  } finally {
+    await closeApp(session);
+  }
+});
