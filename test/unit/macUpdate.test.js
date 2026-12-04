@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
+  LATEST_RELEASE_URL,
+  LATEST_YML_URL,
   RELEASES_URL,
   buildInstallerScript,
   checkMacUpdate,
@@ -124,6 +126,39 @@ describe('pickMacAsset', () => {
 });
 
 describe('checkMacUpdate', () => {
+  it('falls back to latest-mac.yml when the GitHub API is rate limited', async () => {
+    const seen = [];
+    const fetchImpl = async (url) => {
+      seen.push(url);
+      if (url === LATEST_RELEASE_URL) return { ok: false, status: 403 };
+      if (url === LATEST_YML_URL) return { ok: true, text: async () => YML };
+      throw new Error(`unexpected url ${url}`);
+    };
+    const result = await checkMacUpdate({ currentVersion: '0.10.1', arch: 'arm64', fetchImpl });
+    expect(result).toMatchObject({
+      available: true,
+      version: '0.11.0',
+      assetName: 'Relay-0.11.0-mac-arm64.zip',
+      url: 'https://github.com/abdullahPrasetio/relay/releases/download/v0.11.0/Relay-0.11.0-mac-arm64.zip',
+      sha512: 'arm-sha',
+      size: 123,
+    });
+    expect(seen.every((url) => url === LATEST_RELEASE_URL || !url.includes('api.github.com'))).toBe(true);
+  });
+
+  it('explains a rate limit on the beta channel instead of a bare HTTP 403', async () => {
+    const fetchImpl = async () => ({ ok: false, status: 403 });
+    await expect(
+      checkMacUpdate({ currentVersion: '0.10.1', arch: 'arm64', channel: 'beta', fetchImpl })
+    ).rejects.toThrow(/rate-limiting update checks/);
+  });
+
+  it('keeps reporting other HTTP failures as before', async () => {
+    const fetchImpl = async () => ({ ok: false, status: 500 });
+    await expect(checkMacUpdate({ currentVersion: '0.10.1', fetchImpl })).rejects.toThrow(
+      'GitHub release check failed (HTTP 500).'
+    );
+  });
   it('returns download metadata for a newer release', async () => {
     const fetchImpl = async () => ({
       ok: true,

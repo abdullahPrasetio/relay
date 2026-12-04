@@ -14,6 +14,37 @@ import fs from 'node:fs';
 const REPO = 'abdullahPrasetio/relay';
 export const LATEST_RELEASE_URL = `https://api.github.com/repos/${REPO}/releases/latest`;
 export const RELEASES_URL = `https://api.github.com/repos/${REPO}/releases?per_page=30`;
+// Release download URLs are not counted against the API rate limit.
+export const LATEST_YML_URL = `https://github.com/${REPO}/releases/latest/download/latest-mac.yml`;
+// GitHub answers 403 (or 429) when the shared 60-requests/hour unauthenticated
+// API quota of this IP is used up.
+const RATE_LIMITED = new Set([403, 429]);
+const RATE_LIMIT_MESSAGE =
+  'GitHub is rate-limiting update checks from this network (HTTP 403). Try again in an hour.';
+
+// Stable fallback when the API is rate limited: rebuild the parts of the
+// release object we need from latest-mac.yml, which names every asset.
+async function releaseFromLatestYml(fetchImpl) {
+  const response = await fetchImpl(LATEST_YML_URL, { headers: { 'User-Agent': 'Relay-Updater' } });
+  if (!response.ok) throw new Error(RATE_LIMIT_MESSAGE);
+  const meta = parseLatestMacYml(await response.text());
+  if (!meta.version) throw new Error(RATE_LIMIT_MESSAGE);
+  const base = `https://github.com/${REPO}/releases/download/v${meta.version}`;
+  return {
+    tag_name: `v${meta.version}`,
+    html_url: `https://github.com/${REPO}/releases/tag/v${meta.version}`,
+    draft: false,
+    prerelease: false,
+    assets: [
+      { name: 'latest-mac.yml', browser_download_url: LATEST_YML_URL },
+      ...meta.files.map((file) => ({
+        name: file.url,
+        browser_download_url: `${base}/${encodeURIComponent(file.url)}`,
+        size: file.size,
+      })),
+    ],
+  };
+}
 
 export function compareVersions(a, b) {
   const parse = (value) => {
@@ -133,6 +164,8 @@ export async function checkMacUpdate({
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Relay-Updater' },
     });
     if (!response.ok) {
+      // Beta needs the release list, which only the API provides.
+      if (RATE_LIMITED.has(response.status)) throw new Error(RATE_LIMIT_MESSAGE);
       throw new Error(`GitHub release check failed (HTTP ${response.status}).`);
     }
     const releases = await response.json();
@@ -143,10 +176,13 @@ export async function checkMacUpdate({
     const response = await fetchImpl(LATEST_RELEASE_URL, {
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Relay-Updater' },
     });
-    if (!response.ok) {
+    if (response.ok) {
+      release = await response.json();
+    } else if (RATE_LIMITED.has(response.status)) {
+      release = await releaseFromLatestYml(fetchImpl);
+    } else {
       throw new Error(`GitHub release check failed (HTTP ${response.status}).`);
     }
-    release = await response.json();
     if (!release || release.draft || release.prerelease) {
       return { available: false, reason: 'no-release', channel };
     }
