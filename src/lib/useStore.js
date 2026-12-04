@@ -125,16 +125,6 @@ export function useStore() {
     [workspaces, activeWorkspaceId]
   );
 
-  // Patch a field on the active workspace immutably.
-  const patchActive = useCallback(
-    (patch) => {
-      setWorkspaces((prev) =>
-        prev.map((w) => (w.id === activeWorkspaceId ? { ...w, ...patch } : w))
-      );
-    },
-    [activeWorkspaceId]
-  );
-
   // Field setters mirror the old API but operate on the active workspace.
   // Each accepts a value or an updater function. One stable helper, memoized
   // on the active workspace id (keeps hooks order fixed across renders).

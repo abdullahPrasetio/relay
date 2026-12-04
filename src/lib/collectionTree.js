@@ -263,7 +263,6 @@ export function duplicateNode(collections, collectionId, nodeId) {
     if (!found) return c;
     const copy = cloneWithNewIds(found.node);
     copy.name = `${copy.name} copy`;
-    const next = [...found.siblings];
     // Insert right after the original within its sibling list.
     const items = insertAfter(c.items, nodeId, copy);
     return { ...c, items };

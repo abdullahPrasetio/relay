@@ -184,7 +184,7 @@ describe('createCloudController', () => {
 
     // A pull returns the server copy (secret already stripped): the local
     // secret must survive the merge instead of being blanked.
-    h.cloud.pull.mockImplementationOnce(async (payload) => ({
+    h.cloud.pull.mockImplementationOnce(async () => ({
       ok: true,
       data: {
         changes: [

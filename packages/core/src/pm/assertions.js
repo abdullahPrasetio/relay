@@ -163,7 +163,6 @@ export class Expectation {
   // `_deep` so `deep` can stay a chainable property without recursion.
   _check(pass, message) {
     const negated = this.negate;
-    const deep = this._deep === true;
     this.negate = false;
     this._deep = false;
     const ok = negated ? !pass : pass;

@@ -82,7 +82,6 @@ export default function Sidebar({
   onOpenRequest,
   pinnedIds = [],
   onTogglePin,
-  onEditCollectionVars,
   onOpenCollection,
   onOpenValidation,
   onEditEnvironment,

@@ -2788,7 +2788,6 @@ export default function App() {
           onRemoveHistory={store.removeHistoryEntry}
           activeRequestId={activeTab.request.id}
           onOpenRequest={openRequest}
-          onEditCollectionVars={setVarsModalCollectionId}
           onOpenCollection={setCollectionEditorId}
           onOpenValidation={setValidationEditor}
           onEditEnvironment={setEnvModalId}
@@ -2846,7 +2845,6 @@ export default function App() {
               onSend={send}
               onSave={save}
               onShowCode={showCode}
-              onSetVariable={openSetVariable}
               onOpenSettings={() => setRequestSettingsOpen(true)}
               onOpenComments={() => setCommentsOpen(true)}
               commentsAvailable={Boolean(

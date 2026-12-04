@@ -50,7 +50,6 @@ export default function RequestPanel({
   onSend,
   onSave,
   onShowCode,
-  onSetVariable,
   onOpenSettings,
   onOpenComments,
   commentsAvailable = false,
@@ -537,7 +536,6 @@ function newGraphqlRequestId() {
 function BodyEditor({ body, onChange, schemaState, onFetchSchema }) {
   const b = body || { mode: 'none', raw: '', form: [] };
   const dialogs = useDialogs();
-  const isForm = b.mode === 'form-urlencoded' || b.mode === 'form-data';
   const isRaw = b.mode === 'raw' || b.mode === 'json';
   const rawFormat = b.mode === 'json' ? 'json' : b.rawFormat || 'text';
   const rawLanguage =
