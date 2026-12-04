@@ -72,8 +72,15 @@ test('console shows script logs and the network call in order', async () => {
     await expect(rows.nth(1)).toContainText(url);
     await expect(rows.nth(1)).toContainText('200');
     await expect(rows.nth(2)).toContainText('from post-response 200');
-    await rows.nth(1).locator('button').click();
+    await rows.nth(1).locator('button').first().click();
     await expect(panel).toContainText('{"hello":"console"}');
+    // Copy buttons put the row content on the system clipboard.
+    await rows.nth(0).hover();
+    await rows.nth(0).getByRole('button', { name: 'Copy message' }).click();
+    await expect(rows.nth(0)).toContainText('Copied');
+    expect(await session.app.evaluate(({ clipboard }) => clipboard.readText())).toBe('from pre-request');
+    await panel.getByRole('button', { name: 'Copy response body' }).click();
+    expect(await session.app.evaluate(({ clipboard }) => clipboard.readText())).toBe('{"hello":"console"}');
     await panel.getByLabel('Log level').selectOption('warn');
     await expect(rows).toHaveCount(1);
     await panel.getByRole('button', { name: 'Clear' }).click();

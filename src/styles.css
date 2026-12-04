@@ -7519,3 +7519,26 @@ select:not([multiple])::-ms-expand {
   font-size: 12.5px;
   line-height: 1.5;
 }
+/* Console copy buttons appear on hover/focus so rows stay clean. */
+.console-copy {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  cursor: pointer;
+  opacity: 0;
+}
+.console-row:hover .console-copy,
+.console-detail summary:hover .console-copy,
+.console-copy:focus-visible {
+  opacity: 1;
+}
+.console-copy:hover {
+  background: var(--bg-3);
+  color: var(--text);
+}

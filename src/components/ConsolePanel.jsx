@@ -114,12 +114,42 @@ export default function ConsolePanel({ entries, onClear, onClose }) {
 
 const time = (iso) => new Date(iso).toLocaleTimeString();
 
+// Small copy button; shows "Copied" briefly so the click has visible feedback.
+function CopyButton({ text, label = 'Copy' }) {
+  const [state, setState] = useState('');
+  async function copy(e) {
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(text);
+      setState('Copied');
+    } catch {
+      setState('Copy failed');
+    }
+    setTimeout(() => setState(''), 1200);
+  }
+  return (
+    <span
+      role="button"
+      tabIndex={0}
+      className="console-copy"
+      title={label}
+      aria-label={label}
+      onClick={copy}
+      onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && copy(e)}
+    >
+      {state || <Icon name="copy" size={12} />}
+    </span>
+  );
+}
+
+const headerLines = (headers) => (headers || []).map((h) => `${h.key}: ${h.value ?? ''}`).join('\n');
 function LogRow({ entry }) {
   return (
     <div className={`console-row level-${entry.level}`}>
       <span className="console-time">{time(entry.at)}</span>
       <span className="console-level">{entry.level}</span>
       <span className="console-text">{entry.text}</span>
+      <CopyButton text={entry.text} label="Copy message" />
     </div>
   );
 }
@@ -138,6 +168,7 @@ function NetworkRow({ entry }) {
           {res ? `${res.status} ${res.statusText}`.trim() : entry.error}
           {res?.timeMs != null && ` · ${res.timeMs} ms`}
         </span>
+        <CopyButton text={`${entry.method} ${entry.url}`} label="Copy method and URL" />
       </button>
       {open && (
         <div className="console-details">
@@ -155,7 +186,13 @@ function NetworkRow({ entry }) {
 function DetailBlock({ title, headers, body }) {
   return (
     <details className="console-detail" open>
-      <summary>{title}</summary>
+      <summary>
+        {title}
+        <CopyButton
+          text={headers ? headerLines(headers) : typeof body === 'string' ? body : JSON.stringify(body, null, 2)}
+          label={`Copy ${title.toLowerCase()}`}
+        />
+      </summary>
       {headers ? (
         <table className="console-headers">
           <tbody>
