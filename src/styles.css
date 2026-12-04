@@ -7360,6 +7360,9 @@ select:not([multiple])::-ms-expand {
 [data-platform='darwin'] .topbar {
   padding-left: 80px;
 }
+[data-platform='darwin'][data-fullscreen='true'] .topbar {
+  padding-left: 14px;
+}
 [data-platform='win32'] .topbar {
   padding-right: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 140px)) + 8px);
 }

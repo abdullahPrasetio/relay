@@ -73,6 +73,11 @@ contextBridge.exposeInMainWorld('api', {
   encryptSecret: (value) => ipcRenderer.invoke('secrets:encrypt', value),
   decryptSecret: (encoded) => ipcRenderer.invoke('secrets:decrypt', encoded),
   decryptSecrets: (encodedList) => ipcRenderer.invoke('secrets:decryptMany', encodedList),
+  onFullScreenChange: (cb) => {
+    const handler = (_event, value) => cb(value === true);
+    ipcRenderer.on('window:full-screen', handler);
+    return () => ipcRenderer.removeListener('window:full-screen', handler);
+  },
   onCloseRequested: (cb) => {
     const handler = () => cb();
     ipcRenderer.on('app:close-requested', handler);

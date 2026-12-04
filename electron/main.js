@@ -202,6 +202,9 @@ function createWindow() {
 
   // Quit handshake: the renderer decides whether there is unsaved work. It
   // answers through `app:close-confirmed`; a second close request is harmless.
+  // Full screen hides the macOS traffic lights; the header drops its inset then.
+  mainWindow.on('enter-full-screen', () => mainWindow.webContents.send('window:full-screen', true));
+  mainWindow.on('leave-full-screen', () => mainWindow.webContents.send('window:full-screen', false));
   mainWindow.on('close', (event) => {
     if (allowWindowClose || !mainWindow || mainWindow.webContents.isDestroyed()) return;
     event.preventDefault();

@@ -30,10 +30,23 @@ function useTitleBarColors() {
   }, []);
 }
 
+// Mirror the window's full-screen state onto <html data-fullscreen>, so CSS can
+// drop the space reserved for the macOS traffic lights.
+function useFullScreenFlag() {
+  useEffect(() => {
+    const unsubscribe = window.api?.onFullScreenChange?.((on) => {
+      if (on) document.documentElement.dataset.fullscreen = 'true';
+      else delete document.documentElement.dataset.fullscreen;
+    });
+    return () => unsubscribe?.();
+  }, []);
+}
+
 // Top application bar, also used as the window title bar (drag region).
 // Brand, workspace switcher, a centered search field, and account actions.
 export default function AppHeader({ store, cloud, searchQuery, onSearch, onOpenFeatureGuide, onStartTips, onOpenSettings }) {
   useTitleBarColors();
+  useFullScreenFlag();
   return (
     <header className="topbar">
       <div className="topbar-left">

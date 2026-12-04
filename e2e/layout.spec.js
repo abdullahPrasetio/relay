@@ -83,3 +83,16 @@ test('header table has a description column', async () => {
   await page.locator('input[placeholder="Description (optional)"]').first().fill('Why this header');
   await expect(page.locator('input[placeholder="Description (optional)"]').first()).toHaveValue('Why this header');
 });
+
+test('macOS full screen drops the traffic-light inset', async () => {
+  test.skip(process.platform !== 'darwin', 'traffic lights exist only on macOS');
+  session = await launchApp();
+  const { app, page } = session;
+  const padding = () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.topbar')).paddingLeft));
+  expect(await padding()).toBeGreaterThanOrEqual(80);
+  // Emit the same event main.js forwards, instead of animating a real full screen.
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].emit('enter-full-screen'));
+  await expect.poll(padding).toBeLessThan(20);
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].emit('leave-full-screen'));
+  await expect.poll(padding).toBeGreaterThanOrEqual(80);
+});
