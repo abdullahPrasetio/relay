@@ -11,14 +11,9 @@ const clip = (text) => {
 let seq = 0;
 const nextId = () => `c_${Date.now().toString(36)}_${(seq++).toString(36)}`;
 
-/**
- * Entries for one send, in execution order: pre-request logs, warnings, the
- * network call, then test logs. Inputs must already be secret-masked.
- */
-export function consoleEntriesForSend({ at, preLogs = [], warnings = [], request, result, testLogs = [] }) {
-  const log = (entry, phase) => ({ id: nextId(), at, kind: 'log', phase, level: entry.level || 'log', text: entry.text });
+function networkEntry(at, request, result) {
   const sent = result?.sent || {};
-  const network = request && {
+  return {
     id: nextId(),
     at,
     kind: 'network',
@@ -38,10 +33,23 @@ export function consoleEntriesForSend({ at, preLogs = [], warnings = [], request
       : null,
     error: result?.ok ? null : result?.error || 'Request failed',
   };
+}
+
+/**
+ * Entries for one send, in execution order: pre-request logs and its
+ * pm.sendRequest calls, warnings, the network call, then the post-response
+ * pm.sendRequest calls and logs. `preSent`/`testSent` are `{ request, result }`.
+ * Inputs must already be secret-masked.
+ */
+export function consoleEntriesForSend({ at, preLogs = [], preSent = [], warnings = [], request, result, testSent = [], testLogs = [] }) {
+  const log = (entry, phase) => ({ id: nextId(), at, kind: 'log', phase, level: entry.level || 'log', text: entry.text });
+  const sub = (s) => networkEntry(at, s.request, s.result);
   return [
     ...preLogs.map((e) => log(e, 'pre-request')),
+    ...preSent.map(sub),
     ...warnings.map((e) => log(e, 'warning')),
-    ...(network ? [network] : []),
+    ...(request ? [networkEntry(at, request, result)] : []),
+    ...testSent.map(sub),
     ...testLogs.map((e) => log(e, 'post-response')),
   ];
 }

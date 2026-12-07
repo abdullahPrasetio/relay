@@ -417,3 +417,21 @@ describe('runScript execution directives', () => {
     expect(out.context.environment).toEqual({ session: 'abc', jarred: 'xyz' });
   });
 });
+
+describe('pm.sendRequest tracking', () => {
+  it('returns each call with a clipped body for the Console', async () => {
+    const send = async (req) => ({ ok: true, status: 201, headers: [], body: 'x'.repeat(70000), sent: { method: req.method, url: req.url, headers: [] } });
+    const out = await runScript({
+      phase: 'pre',
+      script: "pm.sendRequest({ url: 'http://aux.test/a', method: 'POST' }, () => {});",
+      context: emptyContext(),
+      request: { method: 'GET', url: 'http://main', headers: [] },
+      send,
+    });
+    expect(out.error).toBeNull();
+    expect(out.sentRequests).toHaveLength(1);
+    expect(out.sentRequests[0].request).toEqual({ method: 'POST', url: 'http://aux.test/a' });
+    expect(out.sentRequests[0].result.status).toBe(201);
+    expect(out.sentRequests[0].result.body.length).toBe(64 * 1024 + 1);
+  });
+});

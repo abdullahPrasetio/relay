@@ -61,6 +61,7 @@ export async function runTests(script, response, context, request, options = {})
     nextRequestSet: out.nextRequestSet === true,
     skip: out.skip === true,
     visualizer: out.visualizer ?? null,
+    sentRequests: out.sentRequests || [],
   };
 }
 
@@ -88,5 +89,6 @@ export async function runPreRequest(script, context, request, options = {}) {
     nextRequest: out.nextRequest ?? null,
     nextRequestSet: out.nextRequestSet === true,
     skip: out.skip === true,
+    sentRequests: out.sentRequests || [],
   };
 }

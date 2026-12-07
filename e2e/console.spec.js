@@ -91,3 +91,40 @@ test('console shows script logs and the network call in order', async () => {
     await closeApp(session);
   }
 });
+
+test('console records pm.sendRequest calls and Collection Runner steps', async () => {
+  server = http.createServer((req, res) => res.end(req.url === '/aux' ? 'aux-body' : 'main-body'));
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const data = seed(`${base}/main`);
+  Object.assign(data.workspaces[0].collections[0].items[0], {
+    preRequest: `pm.sendRequest('${base}/aux', () => console.log('aux done'));`,
+    tests: '',
+  });
+  const userData = makeUserData();
+  fs.writeFileSync(path.join(userData, 'rest-tamer-data.json'), JSON.stringify(data));
+  const session = await launchAppAt(userData);
+  const { page } = session;
+  try {
+    await page.getByTestId('console-toggle').click();
+    const rows = page.getByTestId('console-panel').locator('.console-list > *');
+    await page.waitForSelector('.collection-row');
+    await page.getByTestId('collections-expand-all').click();
+    await page.locator('.request-row', { hasText: 'Console request' }).click();
+    await page.locator('.request-panel .send-btn').click();
+    // Log from the callback, the pm.sendRequest call, then the main request.
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(1)).toContainText(`${base}/aux`);
+    await expect(rows.nth(2)).toContainText(`${base}/main`);
+    await page.getByRole('button', { name: 'Clear' }).click();
+    // The Collection Runner writes the same entries.
+    await page.locator('.collection-row').click({ button: 'right' });
+    await page.getByRole('menuitem', { name: 'Run Collection' }).click();
+    await page.locator('.modal').getByRole('button', { name: 'Run', exact: true }).click();
+    await expect(rows).toHaveCount(3);
+    await expect(rows.nth(1)).toContainText(`${base}/aux`);
+    await expect(rows.nth(2)).toContainText(`${base}/main`);
+  } finally {
+    await closeApp(session);
+  }
+});

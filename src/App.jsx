@@ -115,6 +115,25 @@ function maskSentView(sent, secrets) {
   };
 }
 
+// Mask everything a Console entry can show: logs, URLs, and sent request views.
+function maskConsoleInput(input, secrets) {
+  const logs = (list) => (list || []).map((entry) => maskLogEntry(entry, secrets));
+  const sent = (list) =>
+    (list || []).map(({ request, result }) => ({
+      request: { ...request, url: maskSecrets(request?.url || '', secrets) },
+      result: { ...result, sent: maskSentView(result?.sent, secrets) },
+    }));
+  return {
+    ...input,
+    preLogs: logs(input.preLogs),
+    testLogs: logs(input.testLogs),
+    preSent: sent(input.preSent),
+    testSent: sent(input.testSent),
+    request: input.request && { ...input.request, url: maskSecrets(input.request.url || '', secrets) },
+    result: input.result && { ...input.result, sent: maskSentView(input.result.sent, secrets) },
+  };
+}
+
 function maskVisualizer(visualizer, secrets) {
   if (!visualizer) return visualizer;
   const maskValue = (value) => {
@@ -352,6 +371,10 @@ export default function App() {
   const [commandOpen, setCommandOpen] = useState(false);
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [consoleEntries, setConsoleEntries] = useState([]);
+  const logConsole = useCallback((input, secrets) => {
+    const entries = consoleEntriesForSend({ at: new Date().toISOString(), ...maskConsoleInput(input, secrets) });
+    setConsoleEntries((prev) => appendConsole(prev, entries));
+  }, []);
   const [donationOpen, setDonationOpen] = useState(false);
   const [appPlatform, setAppPlatform] = useState('');
   const [appVersion, setAppVersion] = useState('');
@@ -1852,12 +1875,12 @@ export default function App() {
         ? { ran: false, logs: [] }
         : await runPreRequest(preScript, scriptContext, tab.request, { trusted });
       if (pre.error) {
-        setConsoleEntries((prev) =>
-          appendConsole(prev, consoleEntriesForSend({
-            at: new Date().toISOString(),
-            preLogs: [...(pre.logs || []), { level: 'error', text: `Pre-request script error: ${pre.error}` }]
-              .map((entry) => maskLogEntry(entry, secretPlaintexts)),
-          }))
+        logConsole(
+          {
+            preLogs: [...(pre.logs || []), { level: 'error', text: `Pre-request script error: ${pre.error}` }],
+            preSent: pre.sentRequests,
+          },
+          secretPlaintexts
         );
         updateTab(activeTabId, {
           response: { ok: false, error: `Pre-request script error: ${pre.error}`, timeMs: 0 },
@@ -1936,18 +1959,20 @@ export default function App() {
           : result;
 
       updateTab(activeTabId, { response: responseWithDiag, testResults: maskedTestResults });
-      setConsoleEntries((prev) =>
-        appendConsole(prev, consoleEntriesForSend({
-          at: new Date().toISOString(),
+      logConsole(
+        {
           preLogs: [
             ...(scriptsSkipped ? [{ level: 'log', text: 'Scripts skipped: collection not trusted' }] : []),
             ...(pre.logs || []),
-          ].map((entry) => maskLogEntry(entry, secretPlaintexts)),
+          ],
+          preSent: pre.sentRequests,
           warnings: [...unresolved].map((token) => ({ level: 'warn', text: `Unresolved variable ${token}` })),
-          request: { method: resolved.method, url: maskSecrets(resolved.url, secretPlaintexts) },
+          request: { method: resolved.method, url: resolved.url },
           result: responseWithDiag,
+          testSent: testResults?.sentRequests,
           testLogs: maskedTestResults?.logs || [],
-        }))
+        },
+        secretPlaintexts
       );
       const currentSnapshot = responseSnapshot(responseWithDiag);
       if (tab.request?.id && currentSnapshot) {
@@ -1971,7 +1996,7 @@ export default function App() {
     } finally {
       updateTab(activeTabId, { sending: false, sendingId: null });
     }
-  }, [tabs, activeTabId, activeEnv, store, updateTab, persistVarMutations, transport, dialogs, openWebSocket, openStream, sendGrpcUnary]);
+  }, [tabs, activeTabId, activeEnv, store, updateTab, persistVarMutations, logConsole, transport, dialogs, openWebSocket, openStream, sendGrpcUnary]);
 
   const showCode = useCallback(() => {
     const tab = tabs.find((t) => t.tabId === activeTabId);
@@ -3187,6 +3212,9 @@ export default function App() {
           environment={activeEnv}
           globals={store.globals}
           send={transport}
+          onConsole={(input) =>
+            logConsole(input, collectSecretValues(activeEnv?.variables, runner.collection?.variables, store.globals))
+          }
           onPersistScopes={(scopes) => persistRunScopes(scopes, runner.collection)}
           onClose={() => setRunner(null)}
         />

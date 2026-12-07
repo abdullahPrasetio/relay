@@ -100,6 +100,7 @@ export async function runCollection({
   shouldStop = null, // callback checked before every request
   onRequestId = null, // callback fired with the id right before each send
   runScript = null, // injected script executor (CLI); absent = renderer bridge
+  onConsole = null, // callback with one step's logs and network calls (app Console)
   onProgress,
 }) {
   // Ancestor chain for auth/script inheritance. The old `collectionNode`
@@ -283,6 +284,16 @@ export async function runCollection({
         nextRequest: scriptNext === undefined ? null : scriptNext,
       };
       if (saveResponses) stepResult.response = snapshotResponse(response);
+      if (typeof onConsole === 'function') {
+        onConsole({
+          preLogs: pre.logs,
+          preSent: pre.sentRequests,
+          request: skipRequested ? null : { method: resolved.method, url: displayUrl(resolved) },
+          result: response,
+          testSent: testRun.sentRequests,
+          testLogs: testRun.logs,
+        });
+      }
       results.push(stepResult);
 
       if (onProgress) onProgress(stepResult, stepCounter, totalSteps);

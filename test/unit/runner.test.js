@@ -48,6 +48,21 @@ const requests = [
 ];
 
 describe('runCollection transport contract', () => {
+  it('reports each step to onConsole with logs and the network call', async () => {
+    mockState.pre = async () => ({ logs: [{ level: 'log', text: 'pre' }], sentRequests: [{ request: { method: 'GET', url: 'http://aux' }, result: { ok: true, status: 204 } }] });
+    mockState.test = async () => ({ logs: [{ level: 'info', text: 'post' }] });
+    const send = async () => ({ ok: true, status: 200, headers: [], body: 'ok', timeMs: 1 });
+    const steps = [];
+    await runCollection({ requests, send, onConsole: (step) => steps.push(step) });
+    expect(steps).toHaveLength(1);
+    expect(steps[0]).toMatchObject({
+      preLogs: [{ text: 'pre' }],
+      preSent: [{ request: { url: 'http://aux' } }],
+      request: { method: 'GET', url: 'http://example.test/one' },
+      result: { status: 200 },
+      testLogs: [{ text: 'post' }],
+    });
+  });
   it('passes a request id alongside each request', async () => {
     const calls = [];
     const send = async (request, requestId) => {

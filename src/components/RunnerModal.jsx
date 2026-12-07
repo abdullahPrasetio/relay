@@ -54,6 +54,7 @@ export default function RunnerModal({
   environment,
   globals,
   send,
+  onConsole = null,
   onClose,
   onPersistScopes,
 }) {
@@ -177,6 +178,7 @@ export default function RunnerModal({
         saveResponses,
         keepVariableValues,
         shouldStop: () => cancelRef.current,
+        onConsole,
         onRequestId: (id) => {
           currentRequestIdRef.current = id;
         },

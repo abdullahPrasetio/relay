@@ -378,7 +378,10 @@ Library di luar allow-list tidak tersedia.
 - Entri network bisa dibuka untuk melihat request/response headers dan body.
 - Filter level (All Logs, Log, Info, Warning, Error, Network), pencarian, Clear.
 - Hanya di memori sesi: 1000 entri terakhir, body dipotong di 64 KB, secret dimask.
-- Belum mencatat Collection Runner, `pm.sendRequest`, WebSocket/gRPC/MQTT.
+- Panggilan `pm.sendRequest` dari pre-request/post-response dan setiap step
+  Collection Runner juga tercatat sebagai entri network.
+- Tombol copy per pesan, URL, header, dan body.
+- Belum mencatat WebSocket/gRPC/MQTT/Socket.IO.
 
 ## 8. Network
 

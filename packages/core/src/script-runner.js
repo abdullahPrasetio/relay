@@ -106,6 +106,9 @@ function awaitWithinBudget(promise, deadline, budgetMs) {
 // `nextRequest`/`nextRequestSet` carry pm.execution.setNextRequest (null means
 // "stop the run"); `skip` carries pm.execution.skipRequest; `visualizer` is the
 // pm.visualizer.set payload, left for the renderer to render later.
+// Matches CONSOLE_BODY_LIMIT in src/lib/consoleLog.js (+1 so it still marks truncation).
+const CONSOLE_BODY_MAX = 64 * 1024 + 1;
+
 export async function runScript({
   phase,
   script,
@@ -163,13 +166,38 @@ export async function runScript({
   const requestPatch = {};
   const pending = []; // in-flight pm.sendRequest / async pm.test promises
   const asyncErrors = []; // throws from sendRequest callbacks (inside promises)
+  // Every pm.sendRequest call, for the app Console. Bodies are cut here so a
+  // large response is not copied back over IPC just to be clipped later.
+  const sentRequests = [];
+  const trackedSend =
+    send &&
+    (async (req) => {
+      const res = await send(req);
+      sentRequests.push({
+        request: { method: req?.method || 'GET', url: req?.url || '' },
+        result: {
+          ok: res?.ok === true,
+          status: res?.status,
+          statusText: res?.statusText,
+          headers: res?.headers,
+          body: typeof res?.body === 'string' ? res.body.slice(0, CONSOLE_BODY_MAX) : '',
+          isBinary: res?.isBinary,
+          size: res?.size,
+          timings: res?.timings,
+          timeMs: res?.timeMs,
+          error: res?.error,
+          sent: res?.sent,
+        },
+      });
+      return res;
+    });
   const { pm, postman, executionState, visualizerRef } = buildPm({
     response: phase === 'test' ? response : null,
     results,
     context: ctx,
     request,
     requestPatch,
-    send,
+    send: trackedSend,
     jar,
     pending,
     asyncErrors,
@@ -218,6 +246,7 @@ export async function runScript({
     nextRequestSet: executionState.nextRequestSet,
     skip: executionState.skip === true,
     visualizer: visualizerRef.value,
+    sentRequests,
   };
 
   if (error) {
