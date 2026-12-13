@@ -7,6 +7,7 @@
 // `type: 'secret'` variables are rendered as `(secret)` and request auth shows
 // only the scheme name.
 import { toCurl } from './codegen.js';
+import { responseCodeRows } from './confluenceDocs.js';
 import {
   bodyValidationFields,
   hasFieldValidations,
@@ -219,6 +220,30 @@ function renderExamples(examples) {
   return `<section class="examples"><h3>Saved examples</h3>${items.join('')}</section>`;
 }
 
+// Same rows as the Confluence export: saved examples plus statuses from Tests.
+function renderResponseCodes(request) {
+  const rows = responseCodeRows(request);
+  if (rows.length === 0) return '';
+  const render = (title, list) =>
+    list.length
+      ? `<h4>${title}</h4><table><thead><tr><th>HTTP Status</th><th>RC</th><th>Description</th></tr></thead><tbody>${list
+          .map(
+            (row) =>
+              `<tr><td>${escapeHtml(row.status ?? '—')}</td><td>${escapeHtml(row.rc || '—')}</td><td>${escapeHtml(
+                row.description || '—'
+              )}</td></tr>`
+          )
+          .join('')}</tbody></table>`
+      : '';
+  const isError = (row) => Number(row.status) >= 400;
+  return [
+    '<section class="response-codes">',
+    '<h3>Response codes</h3>',
+    render('Success response codes', rows.filter((row) => !isError(row))),
+    render('Error response codes', rows.filter(isError)),
+    '</section>',
+  ].join('');
+}
 function renderResponseDocs(request, responseValidations = null) {
   const fields = responseValidationFields(request);
   const validations = responseValidations || normalizeResponseValidations(request?.responseValidations);
@@ -277,6 +302,7 @@ function renderRequestCard(request, id, includeExamples, resolve = (value) => va
         })}`
       : '',
     renderBody(request?.body, validations),
+    renderResponseCodes(request),
     includeExamples ? renderExamples(request?.examples) : '',
     renderResponseDocs(request, effective.responseValidations),
     '</article>',

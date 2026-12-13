@@ -573,7 +573,7 @@ Opsi HTML/PDF:
 
 Secret tidak pernah diresolve atau diexport.
 
-Export Confluence menulis tabel **Response codes** per endpoint, dipisah
+Export Confluence, HTML, dan PDF menulis tabel **Response codes** per endpoint, dipisah
 Success (< 400) dan Error (>= 400), dengan kolom HTTP Status, RC, dan
 Description:
 - satu baris per saved example; RC dan Description dibaca dari body JSON

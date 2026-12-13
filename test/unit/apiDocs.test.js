@@ -482,3 +482,27 @@ describe('suggestDocsName', () => {
     expect(suggestDocsName({})).toBe('collection-docs.html');
   });
 });
+
+describe('collectionToHtml response codes', () => {
+  it('renders success and error RC tables per request, also without examples', () => {
+    const request = {
+      id: 'req_rc',
+      type: 'request',
+      name: 'Onboarding',
+      method: 'POST',
+      url: '/api/v1/onboarding',
+      tests: 'pm.response.to.have.status(404)',
+      examples: [
+        { name: 'Ok', response: { status: 200, body: '{"responseCode":"2001700","responseMessage":"Successful"}' } },
+        { name: 'Bad', response: { status: 400, body: '{"responseCode":"4001701","responseMessage":"Invalid <field>"}' } },
+      ],
+    };
+    const html = collectionToHtml({ name: 'RC', items: [request] }, { includeExamples: false });
+    expect(html).toContain('<h3>Response codes</h3>');
+    expect(html).toContain('<h4>Success response codes</h4>');
+    expect(html).toContain('<tr><td>200</td><td>2001700</td><td>Successful</td></tr>');
+    expect(html).toContain('<tr><td>400</td><td>4001701</td><td>Invalid &lt;field&gt;</td></tr>');
+    expect(html).toContain('<tr><td>404</td><td>—</td><td>Expected by the request tests</td></tr>');
+    expect(html).not.toContain('Saved examples');
+  });
+});
