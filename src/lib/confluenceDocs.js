@@ -187,6 +187,90 @@ function examplesSection(examples) {
   return `<h3>Saved examples</h3>${items.join('')}`;
 }
 
+const RC_KEYS = ['rc', 'responsecode', 'response_code', 'errorcode', 'error_code', 'code', 'statuscode', 'status_code'];
+const MESSAGE_KEYS = ['responsemessage', 'response_message', 'message', 'errormessage', 'error_message', 'description', 'error'];
+
+// First scalar under one of `keys` (case-insensitive), at the top level or one
+// object below it (e.g. { status: { code, message } }).
+function pickField(json, keys) {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) return '';
+  const scan = (obj) => {
+    for (const key of keys) {
+      const hit = Object.keys(obj).find((k) => k.toLowerCase() === key);
+      const value = hit === undefined ? undefined : obj[hit];
+      if (typeof value === 'string' || typeof value === 'number') return String(value);
+    }
+    return '';
+  };
+  const top = scan(json);
+  if (top) return top;
+  for (const value of Object.values(json)) {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const nested = scan(value);
+      if (nested) return nested;
+    }
+  }
+  return '';
+}
+
+// HTTP codes the request's tests expect, e.g. pm.response.to.have.status(404).
+const TEST_STATUS_RE = /to\.have\.status\(\s*(\d{3})\s*\)|response\.code\s*\)?\s*(?:===?|\.to\.(?:eql|equal|be)\()\s*(\d{3})/g;
+
+/**
+ * Response codes for one endpoint: one row per saved example (HTTP status, the
+ * business RC and message read from its JSON body), plus statuses asserted in
+ * the request's tests that no example covers. Exported for tests.
+ */
+export function responseCodeRows(request) {
+  const rows = [];
+  const examples = Array.isArray(request?.examples) ? request.examples : [];
+  for (const example of examples) {
+    const response = example?.response || {};
+    let json = null;
+    try {
+      json = JSON.parse(String(response.body ?? ''));
+    } catch {
+      /* non-JSON body: no RC/message */
+    }
+    rows.push({
+      status: response.status ?? null,
+      rc: pickField(json, RC_KEYS),
+      // Example names stay out of the table so includeExamples:false hides them.
+      description: pickField(json, MESSAGE_KEYS) || response.statusText || '',
+    });
+  }
+  const covered = new Set(rows.map((row) => Number(row.status)));
+  for (const match of String(request?.tests || '').matchAll(TEST_STATUS_RE)) {
+    const status = Number(match[1] || match[2]);
+    if (covered.has(status)) continue;
+    covered.add(status);
+    rows.push({ status, rc: '', description: 'Expected by the request tests' });
+  }
+  return rows.sort((a, b) => (Number(a.status) || 999) - (Number(b.status) || 999));
+}
+
+function responseCodesSection(request) {
+  const rows = responseCodeRows(request);
+  if (!rows.length) return '';
+  const render = (title, list) =>
+    list.length
+      ? `<h4>${title}</h4><table><tbody><tr><th>HTTP Status</th><th>RC</th><th>Description</th></tr>${list
+          .map(
+            (row) =>
+              `<tr><td>${escapeXml(row.status ?? '—')}</td><td>${escapeXml(row.rc || '—')}</td><td>${escapeXml(
+                row.description || '—'
+              )}</td></tr>`
+          )
+          .join('')}</tbody></table>`
+      : '';
+  const isError = (row) => Number(row.status) >= 400;
+  return [
+    '<h3>Response codes</h3>',
+    render('Success response codes', rows.filter((row) => !isError(row))),
+    render('Error response codes', rows.filter(isError)),
+  ].join('');
+}
+
 function variablesSection(variables) {
   const rows = Array.isArray(variables) ? variables : [];
   if (!rows.length) return '';
@@ -250,6 +334,7 @@ function requestSection(request, depth, includeExamples, ancestors = []) {
         })}`
       : '',
     bodySection(request?.body, validations),
+    responseCodesSection(request),
     includeExamples ? examplesSection(request?.examples) : '',
     responseSection(request, effective.responseValidations),
   ].join('');

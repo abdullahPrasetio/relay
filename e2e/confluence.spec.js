@@ -140,7 +140,10 @@ function seedWorkspace() {
         Accept: { rules: ['required'], description: 'Response format' },
       },
     },
-    examples: [],
+    examples: [
+      { id: 'ex_ok', name: 'Paid', response: { status: 200, body: '{"responseCode":"2001700","responseMessage":"Successful"}' } },
+      { id: 'ex_bad', name: 'Bad limit', response: { status: 400, body: '{"responseCode":"4001701","responseMessage":"Invalid limit"}' } },
+    ],
   };
   return {
     schemaVersion: 3,
@@ -216,6 +219,9 @@ test('publishes update-only and create, and reports title conflicts', async () =
     expect(storage).toContain('<td>INTEGER MIN 1 MAX 100</td>');
     expect(storage).toContain('<td>Page size &lt;limit&gt;</td>');
     expect(storage).toContain('<td>REQUIRED</td><td>Response format</td>');
+    expect(storage).toContain('<td>200</td><td>2001700</td><td>Successful</td>');
+    expect(storage).toContain('<h4>Error response codes</h4>');
+    expect(storage).toContain('<td>400</td><td>4001701</td><td>Invalid limit</td>');
     await expect(page.getByTestId('confluence-linked-page')).toContainText('10');
 
     // Update: same title, version+1.

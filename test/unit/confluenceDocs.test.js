@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   collectionToConfluenceStorage,
   escapeXml,
+  responseCodeRows,
   suggestConfluenceTitle,
 } from '../../src/lib/confluenceDocs.js';
 
@@ -301,5 +302,41 @@ describe('suggestConfluenceTitle', () => {
     expect(xml).toContain('<th>Enabled</th>');
     expect(xml).toContain('Validation legend');
     expect(xml).toContain('MIN 1');
+  });
+});
+
+describe('response codes table', () => {
+  const request = {
+    id: 'req_rc',
+    type: 'request',
+    name: 'Onboarding',
+    method: 'POST',
+    url: '/api/v1/onboarding/business',
+    tests: 'pm.test("missing", () => pm.response.to.have.status(404));',
+    examples: [
+      { name: 'Success', response: { status: 200, body: JSON.stringify({ responseCode: '2001700', responseMessage: 'Successful' }) } },
+      { name: 'Invalid', response: { status: 400, body: JSON.stringify({ status: { code: '4001701', message: 'Invalid field <name>' } }) } },
+      { name: 'Plain', response: { status: 500, statusText: 'Internal Server Error', body: 'oops' } },
+    ],
+  };
+
+  it('reads status, RC, and message from examples and adds statuses from tests', () => {
+    expect(responseCodeRows(request)).toEqual([
+      { status: 200, rc: '2001700', description: 'Successful' },
+      { status: 400, rc: '4001701', description: 'Invalid field <name>' },
+      { status: 404, rc: '', description: 'Expected by the request tests' },
+      { status: 500, rc: '', description: 'Internal Server Error' },
+    ]);
+    expect(responseCodeRows({ examples: [], tests: '' })).toEqual([]);
+  });
+
+  it('renders success and error tables per endpoint, even without the examples section', () => {
+    const out = collectionToConfluenceStorage({ name: 'RC', items: [request] }, { includeExamples: false });
+    expect(out).toContain('<h3>Response codes</h3>');
+    expect(out).toContain('<h4>Success response codes</h4>');
+    expect(out).toContain('<td>200</td><td>2001700</td><td>Successful</td>');
+    expect(out).toContain('<h4>Error response codes</h4>');
+    expect(out).toContain('Invalid field &lt;name&gt;');
+    expect(out).not.toContain('Saved examples');
   });
 });

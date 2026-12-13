@@ -573,6 +573,16 @@ Opsi HTML/PDF:
 
 Secret tidak pernah diresolve atau diexport.
 
+Export Confluence menulis tabel **Response codes** per endpoint, dipisah
+Success (< 400) dan Error (>= 400), dengan kolom HTTP Status, RC, dan
+Description:
+- satu baris per saved example; RC dan Description dibaca dari body JSON
+  (`responseCode`/`rc`/`code`, `responseMessage`/`message`, juga satu level
+  di bawahnya seperti `status.code`), Description jatuh ke status text;
+- status yang diuji di script Tests (`pm.response.to.have.status(404)`,
+  `pm.response.code === 401`) tapi belum punya example ikut ditambahkan.
+Tabel ini tetap muncul walau "include examples" dimatikan; nama dan body
+example tidak ditampilkan.
 ### 13.2 Validasi field
 
 Dua kelompok:
