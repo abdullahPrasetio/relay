@@ -115,7 +115,9 @@ export default function VarInput({ value, onChange, className, placeholder, type
         </button>
       )}
       {tipOpen && hasVars && (
-        <span className="var-tooltip var-tip-card" role="tooltip">
+        // Keep focus in the field: a blur re-lays out the multiline URL input and
+        // would move or close this card mid-click.
+        <span className="var-tooltip var-tip-card" role="tooltip" onMouseDown={(e) => e.preventDefault()}>
           {tokens.map((name) => {
             const hit = lookup(name);
             return (
